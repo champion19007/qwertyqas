@@ -35,6 +35,7 @@ export const CHANGELOG: TRelease[] = [
       "Moving a card to another column, or changing its status anywhere, updates instantly. The board no longer greys out and redraws.",
       "The app opens much faster after an update: about 1 second instead of up to 13.",
       "Boards with many cards do far less work when anything changes.",
+      "Simple and Agile modes: new workspaces ask whether your team works in sprints. Simple shows just work items, pages and the AI agent; Agile adds cycles, modules, the backlog and reports. Switch any time in Settings › General.",
     ],
   },
   {

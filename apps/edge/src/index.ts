@@ -1834,10 +1834,13 @@ route("GET", "/api/workspaces", async (request, env) => {
 
 route("POST", "/api/workspaces", async (request, env) => {
   const { user } = await authenticate(request, env);
-  const body = await readJson<{ slug?: unknown; name?: unknown }>(request);
+  const body = await readJson<{ slug?: unknown; name?: unknown; mode?: unknown }>(request);
   const slug = normaliseSlug(body.slug);
   // Addresses the server itself answers can never be workspace names.
   if (RESERVED_SLUGS.has(slug)) throw new HttpError(400, "slug_reserved");
+  // The answer to "does your team work in sprints?" at creation (optional).
+  if (body.mode !== undefined && !WORKSPACE_MODES.includes(body.mode as TWorkspaceMode))
+    throw new HttpError(400, "invalid_mode");
   const name = typeof body.name === "string" && body.name.trim() ? body.name.trim().slice(0, 80) : slug;
   const auth = authStub(env);
   const workspace = unwrap(await auth.registerWorkspace({ slug, name, ownerId: user.id }));
@@ -1852,7 +1855,9 @@ route("POST", "/api/workspaces", async (request, env) => {
     await auth.unregisterWorkspace(workspace.id);
     throw error;
   }
-  return json({ workspace: { ...workspace, role: 20 } }, { status: 201 });
+  const mode = (body.mode as TWorkspaceMode | undefined) ?? "combined";
+  if (body.mode !== undefined) await auth.setWorkspaceMode(workspace.id, mode);
+  return json({ workspace: { ...workspace, mode, role: 20 } }, { status: 201 });
 });
 
 route("GET", "/api/workspaces/:slug", async (request, env, params) => {
