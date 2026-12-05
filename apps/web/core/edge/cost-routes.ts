@@ -29,6 +29,8 @@ const MESSAGES = {
   fields: {
     currency: "Use a three-letter currency code. It cannot change while expenses exist.",
     planned_amount: "Enter an amount from 0 to 1000000000000 with at most 2 decimal places.",
+    end_date: "The budget must end on or after the day it starts.",
+    category_budgets: "Give each category a unique name and an amount of 0 or more, up to 30 categories.",
     spent_on: "An actual expense cannot be dated in the future.",
     amount: "Enter an amount from 0.01 to 1000000000000 with at most 2 decimal places.",
     category: "Ensure this field has no more than 80 characters.",
@@ -106,6 +108,9 @@ const toBudget = (row: TRow) => ({
   id: String(row.id),
   currency: String(row.currency),
   planned_amount: String(row.planned_amount),
+  start_date: row.start_date ? String(row.start_date) : null,
+  end_date: row.end_date ? String(row.end_date) : null,
+  category_budgets: JSON.parse(String(row.category_budgets ?? "[]")) as { category: string; amount: string }[],
 });
 
 route("GET", `${P}/budget`, async (request, context, { slug, projectId }) => {
@@ -133,7 +138,8 @@ route("POST", `${P}/budget`, async (request, context, { slug, projectId }) => {
   const s = await adminScope(context, slug!, projectId!);
   const input = bodyOf(request.body);
   const fields: Record<string, unknown> = {};
-  for (const key of ["currency", "planned_amount"]) if (key in input) fields[key] = input[key];
+  for (const key of ["currency", "planned_amount", "start_date", "end_date", "category_budgets"])
+    if (key in input) fields[key] = input[key];
   const existing = await budgetOf(s, projectId!);
   if (existing) await save(context, s.copy, "budget", "update", String(existing.id), fields);
   else await save(context, s.copy, "budget", "create", context.newId(), { ...fields, project_id: projectId });
@@ -176,7 +182,13 @@ route("GET", `${P}/expenses`, async (request, context, { slug, projectId }) => {
       "SELECT * FROM expenses WHERE project_id = ? ORDER BY spent_on DESC, created_at DESC, id",
       projectId
     )
-  ).filter((row) => within(row.spent_on, range) && matches(row.description, request.params.search));
+  ).filter(
+    (row) =>
+      within(row.spent_on, range) &&
+      matches(row.description, request.params.search) &&
+      (request.params.category === undefined ||
+        String(row.category ?? "").toLowerCase() === request.params.category.toLowerCase())
+  );
   const result = page(list, request.params);
   return { ...result, results: result.results.map(toExpense) };
 });

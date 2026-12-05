@@ -13,7 +13,7 @@ import { TABLE, type TSqlLike } from "./apply";
 // 33: no table change; reloads copies so they get the features workspace v43 switched on.
 // 34: cycles.rolled_over_at (workspace v44).
 // 35: checklist_items (workspace v50).
-export const CLIENT_SCHEMA_VERSION = 36;
+export const CLIENT_SCHEMA_VERSION = 37;
 
 /** DDL for the entity tables with a table-name prefix. Exported for the server/client column check. */
 export const clientEntityTables = (p: string) => `
@@ -178,7 +178,8 @@ export const clientEntityTables = (p: string) => `
   );
   CREATE TABLE IF NOT EXISTS ${p}budgets (
     id TEXT PRIMARY KEY NOT NULL, project_id TEXT NOT NULL, currency TEXT NOT NULL, planned_amount TEXT NOT NULL DEFAULT '0.00',
-    created_by TEXT NOT NULL, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL
+    created_by TEXT NOT NULL, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL,
+    start_date TEXT, end_date TEXT, category_budgets TEXT NOT NULL DEFAULT '[]'
   );
   CREATE TABLE IF NOT EXISTS ${p}cost_rates (
     id TEXT PRIMARY KEY NOT NULL, project_id TEXT NOT NULL, user_id TEXT NOT NULL, hourly_rate TEXT NOT NULL,

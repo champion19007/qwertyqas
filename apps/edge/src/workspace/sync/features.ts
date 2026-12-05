@@ -49,6 +49,7 @@ import {
   nullable,
   oneOf,
   text,
+  type TParser,
 } from "./validate";
 
 export const FEATURES = [
@@ -91,6 +92,24 @@ const PLANNING_TOOLS = new Set<TFeatureEntity>([
 ]);
 /** Key-result values: Django's DecimalField(18, 4) limited to plus or minus a trillion. */
 const metricValue = decimal(4, 1e12);
+
+/** Up to 30 categories with a planned amount each, names unique in any case; stored as JSON text. */
+const categoryBudgets: TParser = (value, field) => {
+  if (!Array.isArray(value) || value.length > 30)
+    throw new InvalidField(field, "must be a list of at most 30 categories");
+  const seen = new Set<string>();
+  const amount = decimal(2, 1e12, 0);
+  const list = value.map((raw: unknown) => {
+    const item = (raw ?? {}) as Record<string, unknown>;
+    const category = typeof item.category === "string" ? item.category.trim() : "";
+    if (!category || category.length > 80)
+      throw new InvalidField(field, "each category needs a name of up to 80 characters");
+    if (seen.has(category.toLowerCase())) throw new InvalidField(field, "category names must be unique");
+    seen.add(category.toLowerCase());
+    return { category, amount: amount(item.amount, field) };
+  });
+  return JSON.stringify(list);
+};
 
 export const FEATURE_FIELDS: Record<TFeatureEntity, Record<string, TFieldSpec>> = {
   ...AGILE_ITEM_FIELDS,
@@ -163,6 +182,9 @@ export const FEATURE_FIELDS: Record<TFeatureEntity, Record<string, TFieldSpec>> 
     project_id: { parse: id, required: true, createOnly: true },
     currency: { parse: currency, required: true },
     planned_amount: { parse: decimal(2, 1e12, 0) },
+    start_date: { parse: nullable(date) },
+    end_date: { parse: nullable(date) },
+    category_budgets: { parse: categoryBudgets },
   },
   // cost.py has no edits for rates: a new rate takes effect from its date.
   cost_rate: {
@@ -331,6 +353,11 @@ export const prepareFeature = (
             one(sql, "SELECT 1 FROM expenses WHERE project_id = ? LIMIT 1", projectId))
         ) {
           throw new InvalidField("currency", "cannot change while rates or expenses exist");
+        }
+        const start = "start_date" in fields ? fields.start_date : existing?.start_date;
+        const end = "end_date" in fields ? fields.end_date : existing?.end_date;
+        if (typeof start === "string" && typeof end === "string" && start > end) {
+          throw new InvalidField("end_date", "must be on or after the start date");
         }
       } else if (op.type === "create" && !hasBudget) {
         throw new Rejection(400, "budget_required");

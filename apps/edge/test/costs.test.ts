@@ -92,6 +92,33 @@ describe("budget and costs", () => {
     );
   });
 
+  it("a budget has an optional period and planned amounts per category", async () => {
+    const p = await setupProject();
+    const { budgetId } = await setBudget(p, p.member);
+    const set = (fields: Record<string, unknown>) => p.run(p.member, op("budget", "update", budgetId, fields));
+    const saved = expectCommitted(
+      await set({
+        start_date: "2026-01-01",
+        end_date: "2026-06-30",
+        category_budgets: [{ category: " Travel ", amount: "1200" }],
+      })
+    );
+    expect(saved.ops[0]!.op.fields.category_budgets).toBe('[{"category":"Travel","amount":"1200.00"}]');
+    expectRejected(await set({ end_date: "2025-12-31" }), 400, "invalid_field");
+    expectRejected(
+      await set({
+        category_budgets: [
+          { category: "Travel", amount: "1" },
+          { category: "travel", amount: "2" },
+        ],
+      }),
+      400,
+      "invalid_field"
+    );
+    expectRejected(await set({ category_budgets: [{ category: "Travel", amount: "-5" }] }), 400, "invalid_field");
+    expectCommitted(await set({ start_date: null, end_date: null, category_budgets: [] }));
+  });
+
   it("rates and expenses need a budget first", async () => {
     const p = await setupProject();
     expectRejected(await addRate(p, p.member), 400, "budget_required");

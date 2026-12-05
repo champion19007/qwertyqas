@@ -13,9 +13,11 @@ import {
   planningInput,
 } from "@/components/planning/styles";
 import { FeatureDialog } from "@/components/planning/feature-dialog";
+import { format } from "date-fns";
 import { BudgetForm, ExpenseForm } from "./cost-forms";
-import { byCategory, byMonth, expensesCsv, fromCents, toCents } from "./cost-breakdown";
+import { budgetHealth, byCategory, byMonth, expensesCsv, fromCents } from "./cost-breakdown";
 import type { TCostRow } from "./cost-breakdown";
+import { CategoryTable, HealthCards, LargestExpenses, SpendChart } from "./cost-report";
 
 /** Every expense in the range, all pages, for the breakdowns and the CSV. */
 // ponytail: loads every page; fine for a project's expenses, add a server total per group if lists grow to thousands.
@@ -110,20 +112,36 @@ export function ProjectCosts({ workspaceSlug, projectId }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
   const [budgetEditor, setBudgetEditor] = useState(false);
+  const [search, setSearch] = useState("");
+  const [category, setCategory] = useState("");
+  const today = format(new Date(), "yyyy-MM-dd");
   const report = useSWR(["project-cost-report", workspaceSlug, projectId, range], () =>
     costsService.report(workspaceSlug, projectId, range)
   );
+  const filter = { ...range, ...(search ? { search } : {}), ...(category ? { category } : {}) };
   const expenses = useSWR(
-    report.data?.budget ? ["project-expenses", workspaceSlug, projectId, expensePage, range] : null,
-    () => costsService.expenses(workspaceSlug, projectId, expensePage, range)
+    report.data?.budget ? ["project-expenses", workspaceSlug, projectId, expensePage, filter] : null,
+    () => costsService.expenses(workspaceSlug, projectId, expensePage, filter)
   );
-  const everyExpense = useSWR(
-    report.data?.budget && tab === "report" ? ["project-expenses-all", workspaceSlug, projectId, range] : null,
-    () => allExpenses(workspaceSlug, projectId, range)
+  // Every expense, whatever the dates chosen: health and the forecast follow the budget period;
+  // the date range narrows only the breakdowns below them.
+  const everyExpense = useSWR(report.data?.budget ? ["project-expenses-all", workspaceSlug, projectId] : null, () =>
+    allExpenses(workspaceSlug, projectId, {})
   );
+  const inRange = (everyExpense.data ?? []).filter(
+    (expense) =>
+      (!range.start_date || expense.spent_on >= range.start_date) &&
+      (!range.end_date || expense.spent_on <= range.end_date)
+  );
+  const categories = [
+    ...new Set([
+      ...(report.data?.budget?.category_budgets ?? []).map((item) => item.category),
+      ...(everyExpense.data ?? []).map((expense) => expense.category.trim()).filter(Boolean),
+    ]),
+  ];
   async function exportCsv(currency: string) {
     try {
-      const list = everyExpense.data ?? (await allExpenses(workspaceSlug, projectId, range));
+      const list = everyExpense.data ? inRange : await allExpenses(workspaceSlug, projectId, range);
       download(
         `expenses${range.start_date ? `-from-${range.start_date}` : ""}${range.end_date ? `-to-${range.end_date}` : ""}.csv`,
         expensesCsv(list, currency)
@@ -163,7 +181,6 @@ export function ProjectCosts({ workspaceSlug, projectId }: Props) {
     setExpensePage(1);
   }
   const budget = report.data?.budget;
-  const summary = report.data?.summary;
   return (
     <section
       aria-label={t("agile.costs.page_label")}
@@ -256,6 +273,41 @@ export function ProjectCosts({ workspaceSlug, projectId }: Props) {
                       {t("agile.costs.new_expense")}
                     </button>
                   )}
+                  {tab === "expenses" && (
+                    <div className="flex flex-wrap items-end gap-3">
+                      <label className="block space-y-1 text-13 text-primary">
+                        Search
+                        <input
+                          type="search"
+                          value={search}
+                          placeholder="Description contains…"
+                          onChange={(event) => {
+                            setSearch(event.target.value);
+                            setExpensePage(1);
+                          }}
+                          className={planningInput}
+                        />
+                      </label>
+                      <label className="block space-y-1 text-13 text-primary">
+                        Category
+                        <select
+                          value={category}
+                          onChange={(event) => {
+                            setCategory(event.target.value);
+                            setExpensePage(1);
+                          }}
+                          className={planningInput}
+                        >
+                          <option value="">All categories</option>
+                          {categories.map((name) => (
+                            <option key={name} value={name}>
+                              {name}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    </div>
+                  )}
                   <form
                     key={rangeVersion}
                     onSubmit={applyRange}
@@ -303,84 +355,34 @@ export function ProjectCosts({ workspaceSlug, projectId }: Props) {
                         })
                       : t("agile.costs.range_all")}
                   </p>
-                  {tab === "report" && summary && (
-                    <section
-                      aria-label={t("agile.costs.summary")}
-                      className="grid gap-6 border-b border-subtle py-5 sm:grid-cols-3"
-                    >
-                      {[
-                        [t("agile.costs.planned_budget"), budget.planned_amount],
-                        [t("agile.costs.expense_cost"), summary.expense_cost],
-                        [t("agile.costs.remaining"), summary.remaining],
-                      ].map(([label, value]) => (
-                        <div key={label} className="min-w-0">
-                          <h2 className="text-13 text-secondary">{label}</h2>
-                          <p className="mt-2 text-20 font-semibold break-words text-primary">
-                            {amount(budget.currency, value)}
-                          </p>
-                        </div>
-                      ))}
-                    </section>
+                  {tab === "report" && everyExpense.data && (
+                    <>
+                      <HealthCards budget={budget} health={budgetHealth(everyExpense.data, budget, today)} />
+                      <SpendChart
+                        budget={budget}
+                        expenses={everyExpense.data}
+                        health={budgetHealth(everyExpense.data, budget, today)}
+                        today={today}
+                      />
+                      <div className="grid gap-4 lg:grid-cols-2">
+                        <CategoryTable budget={budget} expenses={inRange} />
+                        <LargestExpenses budget={budget} expenses={inRange} />
+                      </div>
+                      <div className="grid gap-8 md:grid-cols-2">
+                        <CostBars title="By category" rows={byCategory(inRange)} currency={budget.currency} />
+                        <CostBars title="By month" rows={byMonth(inRange)} currency={budget.currency} />
+                      </div>
+                      <div>
+                        <button
+                          type="button"
+                          className={planningButton}
+                          onClick={() => void exportCsv(budget.currency)}
+                        >
+                          Export expenses (CSV)
+                        </button>
+                      </div>
+                    </>
                   )}
-                  {tab === "report" &&
-                    summary &&
-                    (() => {
-                      const planned = toCents(budget.planned_amount);
-                      const spent = toCents(summary.expense_cost);
-                      const used = planned > 0 ? Math.round((spent / planned) * 100) : 0;
-                      const tone =
-                        used > 100 ? "bg-danger-primary" : used >= 80 ? "bg-warning-primary" : "bg-accent-primary";
-                      return (
-                        <>
-                          {planned > 0 && (
-                            <section aria-label="Budget used" className="space-y-2">
-                              <div className="flex flex-wrap items-baseline justify-between gap-2 text-13">
-                                <span className="font-semibold text-primary">{used}% of the budget used</span>
-                                <span className="text-secondary">
-                                  {used > 100
-                                    ? `Over budget by ${amount(budget.currency, fromCents(spent - planned))}`
-                                    : used >= 80
-                                      ? "Close to the budget"
-                                      : "Within budget"}
-                                </span>
-                              </div>
-                              <div
-                                role="progressbar"
-                                aria-valuenow={used}
-                                aria-valuemin={0}
-                                aria-valuemax={100}
-                                aria-label="Budget used"
-                                className="h-2.5 overflow-hidden rounded-full bg-layer-2"
-                              >
-                                <div
-                                  className={`h-full rounded-full ${tone}`}
-                                  style={{ width: `${Math.min(used, 100)}%` }}
-                                />
-                              </div>
-                            </section>
-                          )}
-                          {everyExpense.data && (
-                            <div className="grid gap-8 md:grid-cols-2">
-                              <CostBars
-                                title="By category"
-                                rows={byCategory(everyExpense.data)}
-                                currency={budget.currency}
-                              />
-                              <CostBars title="By month" rows={byMonth(everyExpense.data)} currency={budget.currency} />
-                            </div>
-                          )}
-                          <div>
-                            <button
-                              type="button"
-                              className={planningButton}
-                              onClick={() => void exportCsv(budget.currency)}
-                            >
-                              Export expenses (CSV)
-                            </button>
-                          </div>
-                        </>
-                      );
-                    })()}
                   {tab === "expenses" && (
                     <>
                       {editing !== undefined && (
@@ -393,6 +395,7 @@ export function ProjectCosts({ workspaceSlug, projectId }: Props) {
                             workspaceSlug={workspaceSlug}
                             projectId={projectId}
                             currency={budget.currency}
+                            categories={categories}
                             initial={editing ?? undefined}
                             onSaved={() => refresh(t("agile.costs.expense_saved"))}
                             onCancel={() => setEditing(undefined)}

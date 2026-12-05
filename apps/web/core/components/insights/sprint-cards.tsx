@@ -59,7 +59,7 @@ export function SprintNotice({ children }: { children: ReactNode }) {
   return <p className="py-6 text-center text-12 text-secondary">{children}</p>;
 }
 
-const Dash = ({ width = 18 }: { width?: number }) => (
+export const Dash = ({ width = 18 }: { width?: number }) => (
   <svg width={width} height="6" aria-hidden="true">
     <line x1="0" x2={width} y1="3" y2="3" stroke="currentColor" strokeWidth="2" strokeDasharray="4 3" />
   </svg>

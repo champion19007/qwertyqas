@@ -1379,6 +1379,19 @@ export const WORKSPACE_MIGRATIONS: readonly TMigration[] = [
       `);
     },
   },
+  {
+    version: 53,
+    name: "budget period and category budgets",
+    up: (sql) => {
+      sql.exec(`
+        -- The period the budget covers, for the planned spend line and the forecast, and an
+        -- optional amount per expense category, as a JSON list of {category, amount}.
+        ALTER TABLE budgets ADD COLUMN start_date TEXT;
+        ALTER TABLE budgets ADD COLUMN end_date TEXT;
+        ALTER TABLE budgets ADD COLUMN category_budgets TEXT NOT NULL DEFAULT '[]';
+      `);
+    },
+  },
 ];
 
 export const WORKSPACE_SCHEMA_VERSION = WORKSPACE_MIGRATIONS.reduce((max, m) => Math.max(max, m.version), 0);

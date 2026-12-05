@@ -50,6 +50,35 @@ describe("budget and costs on edge", () => {
     expect(changed.data).toMatchObject({ id: set.data.id, planned_amount: "6000.00" });
   });
 
+  it("keeps the budget period and category budgets, and filters expenses by category", async () => {
+    const { context, base } = await setup();
+    const budget = await call(context, "POST", `${base}/budget/`, {
+      currency: "EUR",
+      planned_amount: "900.00",
+      start_date: "2026-01-01",
+      end_date: "2026-03-31",
+      category_budgets: [{ category: "Venue", amount: "500" }],
+    });
+    expect(budget.data).toMatchObject({
+      start_date: "2026-01-01",
+      end_date: "2026-03-31",
+      category_budgets: [{ category: "Venue", amount: "500" }],
+    });
+    await Promise.all(
+      [
+        ["Venue", "Hall"],
+        ["venue", "Stage"],
+        ["Food", "Lunch"],
+      ].map(([category, description]) =>
+        call(context, "POST", `${base}/expenses/`, { spent_on: "2026-01-05", amount: "10.00", category, description })
+      )
+    );
+    const venue = await call(context, "GET", `${base}/expenses/?category=VENUE`);
+    expect(new Set((venue.data.results as { description: string }[]).map((e) => e.description))).toEqual(
+      new Set(["Hall", "Stage"])
+    );
+  });
+
   it("reports expenses within the chosen dates", async () => {
     const { context, base } = await setup();
     await call(context, "POST", `${base}/budget/`, { currency: "EUR", planned_amount: "100.00" });
