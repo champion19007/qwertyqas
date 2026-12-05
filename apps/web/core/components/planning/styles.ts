@@ -1,6 +1,6 @@
 import { isAxiosError } from "axios";
 
-// Shared by the planning pages (goals and ideas, boards, costs, portfolio). Sizes follow the rest of
+// Shared by the planning pages (goals and ideas, costs, portfolio). Sizes follow the rest of
 // the app: 36px fields with 8px corners, 30px bold buttons, bold underline tabs.
 export const planningInput =
   "min-h-9 w-full rounded-lg border border-subtle bg-layer-1 px-2.5 py-1 text-13 text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-strong";

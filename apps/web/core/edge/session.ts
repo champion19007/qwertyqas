@@ -191,7 +191,6 @@ export type TDigitalPmRunReport = {
   summary: string;
   counts: {
     createdTasks: number;
-    riskMitigations: number;
     assignedItems: number;
     escalatedItems: number;
     closedParents: number;
@@ -261,7 +260,6 @@ export type TAiAgentExecutionResult = {
   createdRisks: { id: string; title: string; likelihood: string; impact: string; status: string }[];
   createdAutomations?: { id: string; name: string }[];
   digitalPmEnabled?: boolean | null;
-  riskBoardId: string | null;
 };
 
 export type TAiAgentPayload = {

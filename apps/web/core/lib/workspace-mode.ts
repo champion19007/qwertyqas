@@ -26,8 +26,8 @@ export const workspaceModeOf = (value: unknown): TWorkspaceMode =>
 
 export const modeKind = (value: unknown): TModeKind => (workspaceModeOf(value) === "startup" ? "simple" : "agile");
 
-/** Where a project's navigation item goes: the sidebar, a collapsed "More" group, or nowhere. */
-export type TNavPlacement = "main" | "more" | "hidden";
+/** Where a project's navigation item goes: the sidebar, or nowhere. */
+export type TNavPlacement = "main" | "hidden";
 
 const MAIN: Record<TModeKind, ReadonlySet<string>> = {
   simple: new Set(["work_items", "pages", "intake", "ai_agent"]),
@@ -45,19 +45,16 @@ const MAIN: Record<TModeKind, ReadonlySet<string>> = {
     "ai_agent",
   ]),
 };
-/** Tools few teams need: tucked into "More" in the Project manager layout, hidden in Simple. */
-const EXTRAS: ReadonlySet<string> = new Set(["boards"]);
 
 export const projectNavPlacement = (mode: unknown, key: string): TNavPlacement => {
   const kind = modeKind(mode);
   if (MAIN[kind].has(key)) return "main";
-  if (EXTRAS.has(key)) return kind === "agile" ? "more" : "hidden";
   // A known item this mode does not list (Cycles in Simple mode) is hidden; items added later, or
   // by a plugin, show until a mode says otherwise.
   return MAIN.agile.has(key) ? "hidden" : "main";
 };
 
-/** Hidden entirely in this mode (a "More" item still counts as shown). */
+/** Hidden entirely in this mode. */
 export const isHiddenInMode = (mode: unknown, key: string) => projectNavPlacement(mode, key) === "hidden";
 
 /**

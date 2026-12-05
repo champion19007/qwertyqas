@@ -137,7 +137,7 @@ export const QWERTYQAS_FEATURE_GUIDE =
   "- Work Items (Issues / Problems): Individual tasks, bugs, or problems tracked with states (Backlog, Todo, In Progress, Done), priority, due date, assignees, labels, checklists, and threaded comments.\n" +
   "- Sub-items & Break down: Split large work items/epics into smaller child tasks under 'Sub-work items'.\n" +
   "- Relations / Dependencies (Intertwined work): On any work item detail panel -> Relations tab, link items as 'Blocked by' (waiting on another item), 'Blocking' (holds up another item), or 'Relates to' (connected/intertwined work).\n" +
-  "- Boards -> Risk register: Inside each project's Boards section, a Risk register board tracks delivery risks with Status (Identified, Mitigating, Closed), Likelihood (Low/Medium/High), Impact (Low/Medium/High), and an optional link to a mitigation work item.\n" +
+  "- Risks: Delivery risks are work items labelled Risk; their priority follows the impact (Low/Medium/High), the description notes likelihood and status, and a Relates to link points at the work they threaten.\n" +
   "- Intake & Auto-triage: New outside requests land in Intake; reviewers Accept, Decline, or run Auto-triage for labels, priority, and duplicate detection.\n" +
   "- Cycles & Modules: Cycles are timed sprints (e.g. 2 weeks); Modules group work items into feature milestones.\n" +
   "- Views & AI Filter: Saved filters across items, plus natural-language filter queries (e.g. 'open bugs due this week').\n" +
@@ -314,7 +314,7 @@ export const buildAiAgentPrompt = (
       '   Rules for "plan":\n' +
       "   - Each problem/task goes in `items` with a short unique `ref` (e.g. 'p1', 'p2'). Write clear, helpful descriptions.\n" +
       "   - Connect interdependent problems in `relations` (`blocked_by` means itemRef waits on relatedRef; `relates_to` means both are intertwined).\n" +
-      "   - Put delivery risks in `risks` (saved to the project's Risk register board) and link `linkedItemRef` when applicable.\n" +
+      "   - Put delivery risks in `risks` (saved as work items labelled Risk) and link `linkedItemRef` when applicable.\n" +
       "   - Include `cycle` when the user asks for a sprint/cycle (or after clarifying options).\n" +
       "   - Include `automations` ([{name,enabled,trigger,conditions,actions}]) or `digitalPm` ({enabled,cadence,autoCreateSubtasks,autoAssignUnowned,autoCloseStaleDays,autoCloseParentOnDone,escalateOverdue,autoTriageIntake}) when asked to customize automations or turn on Digital PM autopilot.\n" +
       "2) Clarifying questions (when a project/setup request is open-ended or the user asks for options, like Claude):\n" +
@@ -1030,9 +1030,10 @@ const GUIDE_SECTIONS = [
     path: "/projects/",
   },
   {
-    match: /\b(risks?|boards?|mitigat\w*)\b/i,
-    title: "Risk Register Boards",
-    detail: "Use Project -> Boards -> Risk register to track Likelihood, Impact, Status, and linked mitigation tasks.",
+    match: /\b(risks?|mitigat\w*)\b/i,
+    title: "Risks",
+    detail:
+      "Risks are work items labelled Risk: filter Work items by the Risk label, and link each to the work it threatens.",
     path: "/projects/",
   },
   {
@@ -1172,7 +1173,7 @@ const buildStarterClarifyResponse = (projectHint?: string | null): TAiAgentRespo
           description: "Creates a 14-day cycle and assigns starter items to it",
         },
         {
-          label: "Risk register & mitigations",
+          label: "Risks linked to tasks",
           value: "include_risks",
           description: "Adds delivery risks linked directly to key tasks",
         },

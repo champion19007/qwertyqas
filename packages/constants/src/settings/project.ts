@@ -84,11 +84,11 @@ export const PROJECT_SETTINGS: Record<TProjectSettingsTabs, TProjectSettingsItem
     access: [EUserProjectRoles.ADMIN],
     highlight: (pathname: string, baseUrl: string) => pathname === `${baseUrl}/features/intake/`,
   },
-  // Optional modules (agile planning, goals, boards, budget). The label is plain English: i18next
+  // Optional modules (agile planning, goals, budget). The label is plain English: i18next
   // shows a missing key as written.
   features_more: {
     key: "features_more",
-    i18n_label: "Agile, goals, boards & costs",
+    i18n_label: "Agile, goals & costs",
     href: `/features/more`,
     access: [EUserProjectRoles.ADMIN],
     highlight: (pathname: string, baseUrl: string) => pathname === `${baseUrl}/features/more/`,

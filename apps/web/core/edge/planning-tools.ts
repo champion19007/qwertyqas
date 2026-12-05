@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-// Shared by the planning tools on edge (goals, ideas, boards): Django's planning.py membership
+// Shared by the planning tools on edge (goals, ideas): Django's planning.py membership
 // check, paging, and the work items they link to.
 
 import type { TRow } from "@plane/edge-sync";

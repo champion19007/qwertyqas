@@ -421,9 +421,7 @@ export function ProjectPlanning({ workspaceSlug, projectId }: Props) {
                                       className={planningButton}
                                       onClick={() => void convert(item)}
                                     >
-                                      {converting === item.id
-                                        ? t("agile.workbench.creating")
-                                        : t("agile.boards.create_work_item")}
+                                      {converting === item.id ? t("agile.workbench.creating") : t("create_work_item")}
                                     </button>
                                   )}
                                 </div>

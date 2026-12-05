@@ -163,12 +163,6 @@ export const WorkspacePortfolio = observer(function WorkspacePortfolio({ workspa
                           >
                             {t("agile.portfolio.goals_ideas")}
                           </Link>
-                          <Link
-                            to={`/${workspaceSlug}/projects/${project.id}/boards`}
-                            className="text-accent-primary hover:underline"
-                          >
-                            {t("agile.portfolio.boards")}
-                          </Link>
                         </div>
                       </article>
                     ))}

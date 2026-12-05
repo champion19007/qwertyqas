@@ -67,7 +67,7 @@ import {
   type TWebhookEvents,
 } from "./webhooks";
 import { applyDelivery, hookAnswer, hookRowId, normalize, sha256Hex, type THookRequest, type TProvider } from "./hooks";
-import { isAiAvailable, runAiJson } from "../ai";
+import { aiTextToSafeHtml, isAiAvailable, runAiJson } from "../ai";
 import {
   buildAutoTriagePrompt,
   validateAutoTriage,
@@ -2407,7 +2407,6 @@ export class WorkspaceDO extends DurableObject<Env> {
     createdRisks: { id: string; title: string; likelihood: string; impact: string; status: string }[];
     createdAutomations: { id: string; name: string }[];
     digitalPmEnabled: boolean | null;
-    riskBoardId: string | null;
   }> {
     const ctxRes = readAiWorkspaceAgentContext(
       this.sql,
@@ -2584,65 +2583,65 @@ export class WorkspaceDO extends DurableObject<Env> {
       createdRelations.push({ id: relationId, itemKey: fromItem.key, relatedKey: toItem.key, type: rel.type });
     }
 
-    let riskBoardId: string | null = null;
+    // Risks are work items labelled "Risk": priority from impact, linked to the item they threaten.
     const createdRisks: { id: string; title: string; likelihood: string; impact: string; status: string }[] = [];
-    if (plan.risks.length > 0) {
-      const existingBoard = this.sql
-        .exec<{ id: string }>(
-          "SELECT id FROM boards WHERE project_id = ? AND template = 'risk' AND is_archived = 0 ORDER BY updated_at DESC LIMIT 1",
-          projectId
-        )
-        .toArray()[0];
-      if (existingBoard) {
-        riskBoardId = existingBoard.id;
-      } else {
-        riskBoardId = crypto.randomUUID();
-        const boardRes = this.submit(actorId, {
+    const openRisks = plan.risks.filter((risk) => risk.status !== "Closed");
+    if (openRisks.length > 0) {
+      let riskLabelId = labelByName.get("risk");
+      if (!riskLabelId) {
+        riskLabelId = crypto.randomUUID();
+        const labelRes = this.submit(actorId, {
           id: crypto.randomUUID(),
           clientId: "ai-agent",
           type: "create",
-          entity: "board",
-          entityId: riskBoardId,
-          fields: {
-            project_id: projectId,
-            name: "Risk register",
-            description: "Delivery risks, likelihood, impact, and linked work items.",
-            template: "risk",
-          },
+          entity: "label",
+          entityId: riskLabelId,
+          fields: { project_id: projectId, name: "Risk", color: "#ef4444" },
           ts: Date.now(),
         });
-        if (boardRes.kind !== "committed") {
-          return boardRes.kind === "rejected" ? fail(boardRes.status, boardRes.code) : fail(400, "risk_board_failed");
+        if (labelRes.kind !== "committed") {
+          return labelRes.kind === "rejected" ? fail(labelRes.status, labelRes.code) : fail(400, "label_create_failed");
         }
       }
-
-      for (const risk of plan.risks) {
-        const cardId = crypto.randomUUID();
-        const linkedId = risk.linkedItemRef ? (refToItem.get(risk.linkedItemRef)?.id ?? null) : null;
-        const cardRes = this.submit(actorId, {
+      for (const risk of openRisks) {
+        const riskId = crypto.randomUUID();
+        const riskRes = this.submit(actorId, {
           id: crypto.randomUUID(),
           clientId: "ai-agent",
           type: "create",
-          entity: "board_card",
-          entityId: cardId,
+          entity: "work_item",
+          entityId: riskId,
           fields: {
-            board_id: riskBoardId,
-            title: risk.title,
-            description: risk.description,
-            properties: {
-              status: risk.status,
-              likelihood: risk.likelihood,
-              impact: risk.impact,
-            },
-            ...(linkedId ? { work_item_id: linkedId } : {}),
+            project_id: projectId,
+            name: risk.title,
+            description_html: aiTextToSafeHtml(
+              `${risk.description}\n\nLikelihood: ${risk.likelihood}. Impact: ${risk.impact}. Status: ${risk.status}.`
+            ),
+            priority: risk.impact.toLowerCase(),
+            label_ids: [riskLabelId],
+            ...(defaultState ? { state_id: defaultState.id } : {}),
           },
           ts: Date.now(),
         });
-        if (cardRes.kind !== "committed") {
-          return cardRes.kind === "rejected" ? fail(cardRes.status, cardRes.code) : fail(400, "risk_card_failed");
+        if (riskRes.kind !== "committed") {
+          return riskRes.kind === "rejected"
+            ? fail(riskRes.status, riskRes.code)
+            : fail(400, "work_item_create_failed");
+        }
+        const linkedId = risk.linkedItemRef ? refToItem.get(risk.linkedItemRef)?.id : undefined;
+        if (linkedId) {
+          this.submit(actorId, {
+            id: crypto.randomUUID(),
+            clientId: "ai-agent",
+            type: "create",
+            entity: "work_item_relation",
+            entityId: crypto.randomUUID(),
+            fields: { work_item_id: riskId, related_id: linkedId, relation_type: "relates_to" },
+            ts: Date.now(),
+          });
         }
         createdRisks.push({
-          id: cardId,
+          id: riskId,
           title: risk.title,
           likelihood: risk.likelihood,
           impact: risk.impact,
@@ -2697,7 +2696,6 @@ export class WorkspaceDO extends DurableObject<Env> {
       createdRisks,
       createdAutomations,
       digitalPmEnabled,
-      riskBoardId,
     });
   }
 

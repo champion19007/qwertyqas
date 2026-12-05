@@ -5,7 +5,7 @@
  */
 
 import { useMemo, useCallback } from "react";
-import { Columns3, ListOrdered, ReceiptText, Target } from "lucide-react";
+import { ListOrdered, ReceiptText, Target } from "lucide-react";
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { CycleIcon, IntakeIcon, ModuleIcon, PageIcon, ViewsIcon, WorkItemsIcon } from "@plane/propel/icons";
 import type { EUserProjectRoles, IPartialProject } from "@plane/types";
@@ -106,16 +106,6 @@ export const useNavigationItems = ({
         access: [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
         shouldRender: !!project?.agile_view,
         sortOrder: 7.5,
-      },
-      {
-        i18n_key: "agile.boards.heading",
-        key: "boards",
-        name: "Boards & canvases",
-        href: `/${workspaceSlug}/projects/${projectId}/boards`,
-        icon: Columns3,
-        access: [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
-        shouldRender: !!project?.boards_view,
-        sortOrder: 8,
       },
       {
         i18n_key: "agile.costs.heading",

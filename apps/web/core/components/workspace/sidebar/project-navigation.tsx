@@ -5,7 +5,7 @@
  */
 
 import React, { useCallback, useMemo, useState } from "react";
-import { Bot, ChevronDown, Columns3, ListOrdered, MoreHorizontal, ReceiptText, Target } from "lucide-react";
+import { Bot, ChevronDown, ListOrdered, ReceiptText, Target } from "lucide-react";
 import { useSearchParams } from "react-router";
 import { observer } from "mobx-react";
 import Link from "next/link";
@@ -57,7 +57,6 @@ export const ProjectNavigation = observer(function ProjectNavigation(props: TPro
   const [agileExpanded, setAgileExpanded] = useState(false);
   const [agileCollapsed, setAgileCollapsed] = useState(false);
   // undefined until clicked: "More" then follows the page (open on one of its tools).
-  const [moreExpanded, setMoreExpanded] = useState<boolean>();
   const agileActive = pathname.includes(`/${workspaceSlug}/projects/${projectId}/agile`);
   const currentAgileView = getAgileView(searchParams);
   const workItemId = workItemIdentifierFromRoute
@@ -148,16 +147,6 @@ export const ProjectNavigation = observer(function ProjectNavigation(props: TPro
         sortOrder: 7.5,
       },
       {
-        i18n_key: "agile.boards.heading",
-        key: "boards",
-        name: "Boards & canvases",
-        href: `/${slug}/projects/${id}/boards`,
-        icon: Columns3,
-        access: [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
-        shouldRender: !!project?.boards_view,
-        sortOrder: 8,
-      },
-      {
         i18n_key: "Agent",
         key: "ai_agent",
         name: "Agent",
@@ -243,9 +232,6 @@ export const ProjectNavigation = observer(function ProjectNavigation(props: TPro
       item.shouldRender && allowPermissions(item.access, EUserPermissionsLevel.PROJECT, workspaceSlug, project.id)
   );
   const mainItems = visibleItems.filter((item) => projectNavPlacement(mode, item.key) === "main");
-  // Agile mode tucks the rarely used tools into "More"; it opens by itself on one of their pages.
-  const moreItems = visibleItems.filter((item) => projectNavPlacement(mode, item.key) === "more");
-  const moreOpen = moreExpanded ?? moreItems.some((item) => isActive(item));
 
   const renderItem = (item: TNavigationItem) => {
     const shouldShowCount = item.key === "intake" && (project.intake_count ?? 0) > 0;
@@ -310,30 +296,5 @@ export const ProjectNavigation = observer(function ProjectNavigation(props: TPro
     );
   };
 
-  return (
-    <>
-      {mainItems.map(renderItem)}
-      {moreItems.length > 0 && (
-        <div>
-          <button
-            type="button"
-            className="w-full rounded focus-visible:outline-2 focus-visible:outline-accent-strong"
-            aria-expanded={moreOpen}
-            onClick={() => setMoreExpanded(!moreOpen)}
-          >
-            <SidebarNavItem>
-              <div className="flex w-full items-center justify-between gap-1.5 py-[1px]">
-                <span className="flex items-center gap-1.5 text-11 font-medium text-tertiary">
-                  <MoreHorizontal className="size-4 stroke-[1.5]" />
-                  More
-                </span>
-                <ChevronDown className={`size-3 text-tertiary transition-transform ${moreOpen ? "" : "-rotate-90"}`} />
-              </div>
-            </SidebarNavItem>
-          </button>
-          {moreOpen && <div className="ml-3 border-l border-subtle pl-2">{moreItems.map(renderItem)}</div>}
-        </div>
-      )}
-    </>
-  );
+  return <>{mainItems.map(renderItem)}</>;
 });

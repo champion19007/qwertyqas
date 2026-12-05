@@ -22,7 +22,7 @@ import { isAwaited, roleRefusal } from "./router";
 
 const DEBOUNCE_MS = 150;
 
-const PORTFOLIO_INPUTS: TEntity[] = ["project", "project_member", "state", "work_item", "goal", "board", "board_card"];
+const PORTFOLIO_INPUTS: TEntity[] = ["project", "project_member", "state", "work_item", "label", "goal"];
 
 /** The agile screens show work items with their states, cycles, labels and agile details. */
 const AGILE_INPUTS: TEntity[] = [
@@ -72,8 +72,6 @@ export const refreshPlan = (entities: Iterable<TEntity>) => {
       changed.has("idea") ||
       changed.has("work_item") ||
       changed.has("state"),
-    // Cards show their work item and whether it is done.
-    boards: changed.has("board") || changed.has("board_card") || changed.has("work_item") || changed.has("state"),
     costs: changed.has("budget") || changed.has("expense"),
     // The portfolio adds up work, goals and risks across projects.
     portfolio: PORTFOLIO_INPUTS.some((entity) => changed.has(entity)),
@@ -88,7 +86,6 @@ const quietly = (promise: Promise<unknown> | undefined) => void promise?.catch((
 const SWR_SCREENS = {
   checklist: ["work-item-checklist"],
   goals: ["project-goals", "project-ideas", "goal-metrics", "idea-goal-options", "planning-work-items"],
-  boards: ["boards", "board", "board-cards", "board-work-items"],
   costs: ["project-cost-report", "project-expenses"],
   portfolio: ["portfolio-projects", "portfolio-workload"],
   agile: [
@@ -122,7 +119,6 @@ const refresh = (store: RootStore, slug: string, entities: Set<TEntity>) => {
   const plan = refreshPlan(entities);
   if (plan.checklist) reloadSwr(SWR_SCREENS.checklist);
   if (plan.goals) reloadSwr(SWR_SCREENS.goals);
-  if (plan.boards) reloadSwr(SWR_SCREENS.boards);
   if (plan.costs) reloadSwr(SWR_SCREENS.costs);
   if (plan.portfolio) reloadSwr(SWR_SCREENS.portfolio);
   if (plan.agile) reloadSwr(SWR_SCREENS.agile);

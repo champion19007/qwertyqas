@@ -209,7 +209,7 @@ export function ProjectCosts({ workspaceSlug, projectId }: Props) {
                 </p>
               )}
               {!budget ? (
-                // The same empty state as Views, Goals and Boards: icon, what it is for, the next step.
+                // The same empty state as Views and Goals: icon, what it is for, the next step.
                 <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-subtle px-6 py-10 text-center">
                   <span className="grid size-10 place-items-center rounded-lg bg-layer-2 text-secondary">
                     <Wallet className="size-5" />

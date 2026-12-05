@@ -33,11 +33,6 @@ const MODULES: { property: keyof IProject; title: string; description: string }[
     description: "Set goals with measurable key results, and collect ideas before they become work items.",
   },
   {
-    property: "boards_view",
-    title: "Boards & canvases",
-    description: "Freeform boards of cards, such as a risk register or a retrospective, linked to work items.",
-  },
-  {
     property: "costs_view",
     title: "Budget & costs",
     description: "A planned budget and recorded expenses, for project administrators only.",
@@ -58,14 +53,12 @@ function FeaturesMoreSettingsPage({ params }: Route.ComponentProps) {
     <SettingsContentWrapper header={<FeaturesMoreProjectSettingsHeader />}>
       <PageHead
         title={
-          currentProjectDetails?.name
-            ? `${currentProjectDetails.name} settings - Agile, goals, boards & costs`
-            : undefined
+          currentProjectDetails?.name ? `${currentProjectDetails.name} settings - Agile, goals & costs` : undefined
         }
       />
       <section className="w-full">
         <SettingsHeading
-          title="Agile, goals, boards & costs"
+          title="Agile, goals & costs"
           description="Turn on only what this project needs. Each one is off until you switch it on, and switching it off hides it again without deleting anything."
         />
         <div className="mt-7 flex flex-col gap-3">

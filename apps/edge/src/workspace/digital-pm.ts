@@ -51,7 +51,6 @@ export type TDigitalPmRunReport = {
   summary: string;
   counts: {
     createdTasks: number;
-    riskMitigations: number;
     assignedItems: number;
     escalatedItems: number;
     closedParents: number;
@@ -315,7 +314,6 @@ export const executeDigitalPmSweep = async ({
   const actions: TDigitalPmActionLog[] = [];
   const counts = {
     createdTasks: 0,
-    riskMitigations: 0,
     assignedItems: 0,
     escalatedItems: 0,
     closedParents: 0,
@@ -614,65 +612,10 @@ export const executeDigitalPmSweep = async ({
         commentItem(parentId, `Broken into ${createdForParent} starter sub-tasks automatically.`);
       }
     }
-
-    // Create mitigation work items for unlinked High/Medium Risk Register cards
-    const riskBoards = sql
-      .exec("SELECT id FROM boards WHERE project_id = ? AND template = 'risk' AND is_archived = 0", projectId)
-      .toArray() as { id: string }[];
-    if (riskBoards.length > 0) {
-      const unlinkedRisks = sql
-        .exec(
-          "SELECT * FROM board_cards WHERE project_id = ? AND board_id = ? AND is_archived = 0 AND (work_item_id IS NULL OR work_item_id = '') LIMIT 3",
-          projectId,
-          riskBoards[0]!.id
-        )
-        .toArray() as TRow[];
-
-      for (const card of unlinkedRisks) {
-        const props = parseJsonSafe<Record<string, unknown>>(card.properties, {});
-        if (props.status === "Closed") continue;
-        const mitId = crypto.randomUUID();
-        const title = `Mitigate risk: ${String(card.title).slice(0, 140)}`;
-        const created = submit(actorId, {
-          type: "create",
-          entity: "work_item",
-          entityId: mitId,
-          fields: {
-            project_id: projectId,
-            state_id: defaultStateId,
-            name: title,
-            description_html: aiTextToSafeHtml(
-              String(card.description || `Follow-up mitigation created by Digital PM for risk "${String(card.title)}".`)
-            ),
-            priority: props.impact === "High" ? "high" : "medium",
-          },
-        });
-        if (created.ok) {
-          submit(actorId, {
-            type: "update",
-            entity: "board_card",
-            entityId: String(card.id),
-            fields: { work_item_id: mitId },
-          });
-          counts.riskMitigations += 1;
-          const seqRow = sql.exec("SELECT sequence_id FROM work_items WHERE id = ?", mitId).toArray()[0] as
-            | { sequence_id?: number }
-            | undefined;
-          actions.push({
-            kind: "risk_mitigation",
-            itemId: mitId,
-            key: `${projectKeyPrefix}-${seqRow?.sequence_id ?? 0}`,
-            title,
-            detail: `Linked to Risk "${String(card.title)}"`,
-          });
-        }
-      }
-    }
   }
 
   const totalActions =
     counts.createdTasks +
-    counts.riskMitigations +
     counts.assignedItems +
     counts.escalatedItems +
     counts.closedParents +
@@ -681,7 +624,6 @@ export const executeDigitalPmSweep = async ({
 
   const summaryParts: string[] = [];
   if (counts.createdTasks > 0) summaryParts.push(`${counts.createdTasks} sub-tasks created`);
-  if (counts.riskMitigations > 0) summaryParts.push(`${counts.riskMitigations} risk mitigations created`);
   if (counts.triagedIntake > 0) summaryParts.push(`${counts.triagedIntake} intake accepted`);
   if (counts.assignedItems > 0) summaryParts.push(`${counts.assignedItems} assigned`);
   if (counts.escalatedItems > 0) summaryParts.push(`${counts.escalatedItems} overdue escalated`);

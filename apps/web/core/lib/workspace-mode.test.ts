@@ -23,7 +23,6 @@ const ALL = [
   "intake",
   "agile",
   "planning",
-  "boards",
   "costs",
   "status",
   "ai_agent",
@@ -41,12 +40,11 @@ describe("workspace mode", () => {
 
   it("shows only the essentials in Simple mode", () => {
     expect(placed("startup", "main")).toEqual(["work_items", "pages", "intake", "ai_agent"]);
-    expect(placed("startup", "more")).toEqual([]);
     expect(isHiddenInMode("startup", "cycles")).toBe(true);
     expect(isHiddenInMode("startup", "costs")).toBe(true);
   });
 
-  it("shows every PM tool in the Project manager layout, with only Boards under More", () => {
+  it("shows every PM tool in the Project manager layout, all in the sidebar", () => {
     expect(placed("enterprise", "main")).toEqual([
       "work_items",
       "cycles",
@@ -60,7 +58,6 @@ describe("workspace mode", () => {
       "status",
       "ai_agent",
     ]);
-    expect(placed("enterprise", "more")).toEqual(["boards"]);
     expect(isHiddenInMode("startup", "planning")).toBe(true);
     expect(placed("enterprise", "hidden")).toEqual([]);
   });

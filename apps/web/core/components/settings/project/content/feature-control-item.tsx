@@ -23,7 +23,6 @@ const FOR_WHOM: Partial<Record<keyof IProject, string>> = {
   issue_views_view: "People who check the same filtered list often, such as the team's open bugs.",
   agile_view: "Scrum or kanban teams that estimate in story points and track velocity.",
   planning_view: "Leads who set goals for the quarter and collect ideas from the team.",
-  boards_view: "Teams that run retrospectives, risk registers or decision logs.",
   costs_view: "Projects with a budget to track, such as client or funded work.",
 };
 

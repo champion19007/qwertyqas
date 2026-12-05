@@ -34,15 +34,6 @@ const countBy = (list: TRow[], key: string) => {
 
 const isOpen = (item: TRow) => item.state_group !== "completed" && item.state_group !== "cancelled";
 
-/** A risk-register card is open until its status is Closed. */
-const isOpenRisk = (card: TRow) => {
-  try {
-    return (JSON.parse(String(card.properties)) as Record<string, unknown>).status !== "Closed";
-  } catch {
-    return true;
-  }
-};
-
 route("GET", "/api/workspaces/:slug/portfolio", async (request, context, { slug }) => {
   const s = await scope(context, slug!);
   if (s.workspace.role < MEMBER) {
@@ -67,7 +58,7 @@ route("GET", "/api/workspaces/:slug/portfolio", async (request, context, { slug 
   const items = (
     await rows(
       s.copy,
-      `SELECT w.id, w.project_id, w.target_date, w.assignee_ids, st.state_group
+      `SELECT w.id, w.project_id, w.target_date, w.assignee_ids, w.label_ids, st.state_group
        FROM work_items w LEFT JOIN states st ON st.id = w.state_id WHERE w.archived_at IS NULL`
     )
   ).filter((item) => projectIds.has(String(item.project_id)));
@@ -101,13 +92,11 @@ route("GET", "/api/workspaces/:slug/portfolio", async (request, context, { slug 
   const goals = (await rows(s.copy, "SELECT project_id, status FROM goals WHERE status <> 'archived'")).filter((g) =>
     projectIds.has(String(g.project_id))
   );
-  const risks = (
-    await rows(
-      s.copy,
-      `SELECT c.project_id, c.properties FROM board_cards c JOIN boards b ON b.id = c.board_id
-       WHERE c.is_archived = 0 AND b.is_archived = 0 AND b.template = 'risk'`
-    )
-  ).filter(isOpenRisk);
+  // Risks are work items labelled "Risk" (any case); open until completed or cancelled.
+  const riskLabels = new Set(
+    (await rows(s.copy, "SELECT id FROM labels WHERE lower(name) = 'risk'")).map((label) => String(label.id))
+  );
+  const risks = items.filter(isOpen).filter((item) => ids(item.label_ids).some((id) => riskLabels.has(id)));
 
   const counts = {
     items: countBy(items, "project_id"),

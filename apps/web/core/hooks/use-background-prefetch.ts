@@ -114,13 +114,12 @@ export const useBackgroundPrefetch = (workspaceSlug: string | undefined) => {
           }
         }
 
-        // Prefetch first page of work items and secondary views (intake, planning, boards)
+        // Prefetch first page of work items and secondary views (intake, planning)
         quietly(projectIssueStore.fetchIssuesWithExistingPagination(workspaceSlug, projectId, "mutation"));
         try {
           router.prefetch(`/${workspaceSlug}/projects/${projectId}/issues`);
           if (project?.inbox_view) router.prefetch(`/${workspaceSlug}/projects/${projectId}/inbox`);
           if (project?.planning_view) router.prefetch(`/${workspaceSlug}/projects/${projectId}/planning`);
-          if (project?.boards_view) router.prefetch(`/${workspaceSlug}/projects/${projectId}/boards`);
         } catch {
           // Ignored
         }

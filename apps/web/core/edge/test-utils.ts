@@ -9,7 +9,6 @@
 // routes run end to end without a browser or a Worker.
 import sqlite3InitModule from "@sqlite.org/sqlite-wasm";
 import {
-  BOARD_TEMPLATES,
   fromSqliteWasm,
   SyncClient,
   type TCommittedOp,
@@ -79,7 +78,6 @@ export class FakeServer {
   private readonly defaultState = new Map<string, string>();
   private readonly workItemProject = new Map<string, string>();
   private readonly goalProject = new Map<string, string>();
-  private readonly boardProject = new Map<string, string>();
   private readonly estimateProject = new Map<string, string>();
   private readonly triageState = new Map<string, string>();
 
@@ -370,23 +368,6 @@ export class FakeServer {
     }
     if (op.type === "create" && op.entity === "agile_config") {
       return [this.committed({ ...op, fields }, String(fields.project_id))];
-    }
-    if (op.type === "create" && op.entity === "board") {
-      this.boardProject.set(op.entityId, String(fields.project_id));
-      const template = String(fields.template ?? "kanban");
-      const full = {
-        description: "",
-        is_archived: 0,
-        fields: JSON.stringify(BOARD_TEMPLATES[template]?.fields ?? []),
-        ...fields,
-        template,
-      };
-      return [this.committed({ ...op, fields: full }, String(fields.project_id))];
-    }
-    if (op.type === "create" && op.entity === "board_card") {
-      const projectId = this.boardProject.get(String(fields.board_id)) ?? null;
-      const full = { description: "", properties: "{}", work_item_id: null, is_archived: 0, ...fields };
-      return [this.committed({ ...op, fields: { ...full, project_id: projectId } }, projectId)];
     }
     if (op.type === "create" && (op.entity === "budget" || op.entity === "cost_rate" || op.entity === "expense")) {
       const defaults: TRow =
@@ -802,7 +783,6 @@ export const createTestEdge = async (options: { writeWaitMs?: number } = {}): Pr
           summary: "Everything looks healthy — no Digital PM changes needed.",
           counts: {
             createdTasks: 0,
-            riskMitigations: 0,
             assignedItems: 0,
             escalatedItems: 0,
             closedParents: 0,

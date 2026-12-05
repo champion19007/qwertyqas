@@ -30,7 +30,6 @@ function ProjectLayout({ params }: Route.ComponentProps) {
   const featureNames: Record<string, string> = {
     planning: "Goals & ideas",
     agile: "Agile planning",
-    boards: "Boards & canvases",
     costs: "Budget & costs",
   };
   const featureTitle = feature ? featureNames[feature] : undefined;

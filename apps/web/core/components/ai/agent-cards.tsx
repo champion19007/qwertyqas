@@ -582,15 +582,6 @@ export function AgentPlanCard({
               <ArrowRight className="size-3" aria-hidden="true" />
             </Link>
           )}
-          {execution.riskBoardId && (
-            <Link
-              href={`/${slug}/projects/${execution.project.id}/boards/`}
-              className="inline-flex items-center gap-1 font-medium text-accent-primary hover:underline"
-            >
-              Open Risk Register
-              <ArrowRight className="size-3" aria-hidden="true" />
-            </Link>
-          )}
           <Link
             href={`/${slug}/settings/projects/${execution.project.id}/members/`}
             className="inline-flex items-center gap-1 font-medium text-accent-primary hover:underline"
