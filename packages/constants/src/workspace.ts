@@ -216,7 +216,7 @@ export const WORKSPACE_SIDEBAR_DYNAMIC_NAVIGATION_ITEMS: Record<string, IWorkspa
   // Plain labels: t() returns them unchanged (no translation yet).
   insights: {
     key: "insights",
-    labelTranslationKey: "Insights",
+    labelTranslationKey: "Reports",
     href: `/insights/`,
     access: [EUserWorkspaceRoles.ADMIN, EUserWorkspaceRoles.MEMBER],
     highlight: (pathname: string, url: string) => pathname.includes(url),

@@ -47,7 +47,7 @@ export const TOURS: TTour[] = [
       {
         target: "sidebar-nav",
         title: "Your places",
-        body: "Home is your day at a glance and Your work lists what is assigned to you. Views, Initiatives, Insights and Automations work across every project.",
+        body: "Home is your day at a glance and Your work lists what is assigned to you. Views, Initiatives, Reports and Automations work across every project.",
       },
       {
         target: "projects",
@@ -150,9 +150,9 @@ export const TOURS: TTour[] = [
   ),
   pageTour(
     "insights",
-    "Insights",
+    "Reports",
     /^\/insights\/?$/,
-    "Charts of how work moves: what was created and completed, how long it takes, and what is open by state, priority and person."
+    "Charts of how work moves: created and completed, velocity, burndown, cumulative flow and a Gantt chart of sprints. Use Charts to switch more on or off; the same list is in Settings › Preferences."
   ),
   pageTour(
     "automations",

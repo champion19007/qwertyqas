@@ -12,7 +12,7 @@ export default function WorkspaceInsightsPage() {
   const { workspaceSlug } = useParams();
   return (
     <>
-      <WorkspacePageHead title="Insights" />
+      <WorkspacePageHead title="Reports" />
       <InsightsPage workspaceSlug={workspaceSlug?.toString() ?? ""} />
     </>
   );

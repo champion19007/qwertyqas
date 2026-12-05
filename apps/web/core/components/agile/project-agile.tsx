@@ -28,7 +28,8 @@ import { AgileItemEditor } from "./item-editor";
 import { AgileKanban } from "./kanban";
 import { useAgileLabels } from "./labels";
 import { AgileDialog, EmptyState, StateLabel } from "./primitives";
-import { AgileReports, AgileTimeline } from "./reports";
+import { InsightsPage } from "@/components/insights/insights-page";
+import { AgileTimeline } from "./reports";
 import { AgileVote } from "./vote";
 import { AgileTransfer } from "./admin-tools";
 import { AgileTeam } from "./team";
@@ -897,11 +898,7 @@ export function ProjectAgile({ workspaceSlug, projectId }: Props) {
               />
             </div>
           )}
-          {view === "reports" && (
-            <div className="qa-body">
-              <AgileReports workspaceSlug={workspaceSlug} projectId={projectId} />
-            </div>
-          )}
+          {view === "reports" && <InsightsPage workspaceSlug={workspaceSlug} projectId={projectId} />}
           {view === "activity" && (
             <div className="qa-body">
               <AgileTimeline workspaceSlug={workspaceSlug} projectId={projectId} />
