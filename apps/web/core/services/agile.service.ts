@@ -1,5 +1,6 @@
 import { API_BASE_URL } from "@plane/constants";
 import type { TEpicsResponse } from "@/components/epics/epics-data";
+import type { TStatusResponse } from "@/components/status/status-data";
 import { APIService } from "@/services/api.service";
 
 export type AgileKind = "story" | "task" | "issue" | "epic";
@@ -154,6 +155,10 @@ class AgileService extends APIService {
   /** Every epic in projects this person belongs to, for the workspace Epics page. */
   async workspaceEpics(slug: string): Promise<TEpicsResponse> {
     return (await this.get(`/api/workspaces/${slug}/epics/`)).data;
+  }
+  /** Open and done stories in projects this person belongs to, for the workspace Status page. */
+  async workspaceStatus(slug: string): Promise<TStatusResponse> {
+    return (await this.get(`/api/workspaces/${slug}/status/`)).data;
   }
   async config(slug: string, projectId: string): Promise<AgileConfiguration> {
     return (await this.get(`${this.path(slug, projectId)}configuration/`)).data;

@@ -73,6 +73,7 @@ describe("workspace mode", () => {
     expect(isWorkspaceItemShown("startup", "initiatives")).toBe(false);
     expect(isWorkspaceItemShown("startup", "views")).toBe(false);
     expect(isWorkspaceItemShown("startup", "epics")).toBe(false);
+    expect(isWorkspaceItemShown("startup", "status")).toBe(false);
     expect(isWorkspaceItemShown("startup", "home")).toBe(true);
     expect(isWorkspaceItemShown("enterprise", "initiatives")).toBe(true);
   });

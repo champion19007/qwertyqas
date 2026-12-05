@@ -13,6 +13,7 @@ describe("tours", () => {
     expect(at("/demo/projects/p1/cycles")).toBe("cycles");
     expect(at("/demo/workspace-views/")).toBe("workspace-views");
     expect(at("/demo/epics")).toBe("epics");
+    expect(at("/demo/status")).toBe("status");
     // A single work item, or a page inside a list, has no tour of its own.
     expect(at("/demo/projects/p1/issues/i1")).toBeUndefined();
     expect(at("/demo/projects/p1/pages/x1/")).toBeUndefined();

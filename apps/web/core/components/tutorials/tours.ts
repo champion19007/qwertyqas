@@ -155,6 +155,12 @@ export const TOURS: TTour[] = [
     "Large pieces of work across your projects. Switch between Kanban, Column and Table views at the top right; each epic shows how many of its stories are done, its points, target date and owners."
   ),
   pageTour(
+    "status",
+    "Status",
+    /^\/status\/?$/,
+    "Who is working on what: each person's stories by workflow state. Pick Swimlanes, Columns or Compact, filter by workflow, epic, state, label, type or priority, colour cards by type, team or priority, and export the stories as CSV."
+  ),
+  pageTour(
     "insights",
     "Reports",
     /^\/insights\/?$/,

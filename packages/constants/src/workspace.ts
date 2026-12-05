@@ -228,6 +228,13 @@ export const WORKSPACE_SIDEBAR_DYNAMIC_NAVIGATION_ITEMS: Record<string, IWorkspa
     access: [EUserWorkspaceRoles.ADMIN, EUserWorkspaceRoles.MEMBER],
     highlight: (pathname: string, url: string) => pathname.includes(url),
   },
+  status: {
+    key: "status",
+    labelTranslationKey: "Status",
+    href: `/status/`,
+    access: [EUserWorkspaceRoles.ADMIN, EUserWorkspaceRoles.MEMBER],
+    highlight: (pathname: string, url: string) => pathname.includes(url),
+  },
   initiatives: {
     key: "initiatives",
     labelTranslationKey: "Initiatives",
@@ -256,6 +263,7 @@ export const WORKSPACE_SIDEBAR_DYNAMIC_NAVIGATION_ITEMS_LINKS: IWorkspaceSidebar
   WORKSPACE_SIDEBAR_DYNAMIC_NAVIGATION_ITEMS["views"],
   WORKSPACE_SIDEBAR_DYNAMIC_NAVIGATION_ITEMS["initiatives"],
   WORKSPACE_SIDEBAR_DYNAMIC_NAVIGATION_ITEMS["epics"],
+  WORKSPACE_SIDEBAR_DYNAMIC_NAVIGATION_ITEMS["status"],
   WORKSPACE_SIDEBAR_DYNAMIC_NAVIGATION_ITEMS["insights"],
   WORKSPACE_SIDEBAR_DYNAMIC_NAVIGATION_ITEMS["automations"],
   WORKSPACE_SIDEBAR_DYNAMIC_NAVIGATION_ITEMS["archives"],
