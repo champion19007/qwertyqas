@@ -34,6 +34,8 @@ interface IHeaderGroupByCard {
   disableIssueCreation?: boolean;
   addIssuesToView?: (issueIds: string[]) => Promise<TIssue>;
   isEpic?: boolean;
+  /** Shown in place of the plain count while the column is open. */
+  totals?: React.ReactNode;
 }
 
 export const HeaderGroupByCard = observer(function HeaderGroupByCard(props: IHeaderGroupByCard) {
@@ -48,6 +50,7 @@ export const HeaderGroupByCard = observer(function HeaderGroupByCard(props: IHea
     issuePayload,
     disableIssueCreation,
     addIssuesToView,
+    totals,
     isEpic = false,
   } = props;
   const verticalAlignPosition = sub_group_by ? false : collapsedGroups?.group_by.includes(column_id);
@@ -128,11 +131,15 @@ export const HeaderGroupByCard = observer(function HeaderGroupByCard(props: IHea
           >
             {title}
           </div>
-          <div
-            className={`flex-shrink-0 text-13 font-medium text-tertiary ${verticalAlignPosition ? `pr-0.5` : `pl-2`}`}
-          >
-            {count || 0}
-          </div>
+          {totals && !verticalAlignPosition ? (
+            <div className="flex-shrink-0 pl-2">{totals}</div>
+          ) : (
+            <div
+              className={`flex-shrink-0 text-13 font-medium text-tertiary ${verticalAlignPosition ? `pr-0.5` : `pl-2`}`}
+            >
+              {count || 0}
+            </div>
+          )}
         </div>
 
         {sub_group_by === null && (

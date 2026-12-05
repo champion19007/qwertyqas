@@ -37,6 +37,8 @@ interface IHeaderGroupByCard {
   selectionHelpers: TSelectionHelper;
   handleCollapsedGroups: (value: string) => void;
   isEpic?: boolean;
+  /** Shown in place of the plain count, e.g. items, points and done. */
+  totals?: React.ReactNode;
 }
 
 export const HeaderGroupByCard = observer(function HeaderGroupByCard(props: IHeaderGroupByCard) {
@@ -52,6 +54,7 @@ export const HeaderGroupByCard = observer(function HeaderGroupByCard(props: IHea
     selectionHelpers,
     handleCollapsedGroups,
     isEpic = false,
+    totals,
   } = props;
   // states
   const [isOpen, setIsOpen] = useState(false);
@@ -116,7 +119,11 @@ export const HeaderGroupByCard = observer(function HeaderGroupByCard(props: IHea
           onClick={() => handleCollapsedGroups(groupID)}
         >
           <div className="line-clamp-1 inline-block truncate font-medium text-primary">{title}</div>
-          <div className="pl-2 text-13 font-medium text-tertiary">{count || 0}</div>
+          {totals ? (
+            <div className="pl-2">{totals}</div>
+          ) : (
+            <div className="pl-2 text-13 font-medium text-tertiary">{count || 0}</div>
+          )}
           <div className="px-2.5"></div>
         </div>
 

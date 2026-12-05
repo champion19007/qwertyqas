@@ -44,6 +44,8 @@ import {
   highlightIssueOnDrop,
 } from "../utils";
 import { IssueBlocksList } from "./blocks-list";
+import { GroupTotalsRow } from "../group-totals-row";
+import { resultsLabel } from "../group-totals";
 import { HeaderGroupByCard } from "./headers/group-by-card";
 import type { TRenderQuickActions } from "./list-view-types";
 
@@ -283,6 +285,7 @@ export const ListGroup = observer(function ListGroup(props: Props) {
           selectionHelpers={selectionHelpers}
           handleCollapsedGroups={handleCollapsedGroups}
           isEpic={isEpic}
+          totals={<GroupTotalsRow count={groupIssueCount} issueIds={groupIssueIds} issuesMap={issuesMap} />}
         />
       </Row>
       {shouldExpand && (
@@ -326,6 +329,12 @@ export const ListGroup = observer(function ListGroup(props: Props) {
                 <ListLoaderItemRow ref={setIntersectionElement} />
               </>
             ))}
+
+          {groupIssueCount > 0 && (
+            <div className="border-b border-subtle px-6 py-1.5 text-12 text-tertiary">
+              {resultsLabel(groupIssueIds.length, groupIssueCount)}
+            </div>
+          )}
 
           {enableIssueQuickAdd &&
             !disableIssueCreation &&

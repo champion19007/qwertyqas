@@ -89,7 +89,7 @@ export const TOURS: TTour[] = [
       {
         target: "layouts",
         title: "Five ways to look",
-        body: "List, board, calendar, spreadsheet and timeline. On the board, drag a card to another column to change its state.",
+        body: "List, board, calendar, spreadsheet and timeline. Each list group and board column shows its work items, points and how many are done. On the board, drag a card to another column to change its state.",
       },
       {
         target: "create",
