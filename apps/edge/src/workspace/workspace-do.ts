@@ -61,6 +61,7 @@ import {
   MAX_WEBHOOKS,
   newWebhookSecret,
   openWebhook,
+  rsaSignatureHeaders,
   sealWebhook,
   signWebhook,
   webhookEvents,
@@ -1154,7 +1155,7 @@ export class WorkspaceDO extends DurableObject<Env> {
     this.sql.exec(
       "INSERT INTO integration_secrets (integration_id, value) VALUES (?, ?) ON CONFLICT(integration_id) DO UPDATE SET value = excluded.value",
       integrationId,
-      await sealSlackUrl(this.env.SESSION_SECRET, integrationId, url)
+      await sealSlackUrl(this.env, integrationId, url)
     );
     return ok(null);
   }
@@ -1181,7 +1182,7 @@ export class WorkspaceDO extends DurableObject<Env> {
   private async postToSlack(integrationId: string, projectId: string, sealed: string, text: string) {
     let result: Record<string, unknown>;
     try {
-      const target = chatRequest(await openSlackUrl(this.env.SESSION_SECRET, integrationId, sealed), text);
+      const target = chatRequest(await openSlackUrl(this.env, integrationId, sealed), text);
       if (!target) throw new Error("invalid_slack_url");
       const response = await fetch(target.url, {
         method: "POST",
@@ -2967,7 +2968,7 @@ export class WorkspaceDO extends DurableObject<Env> {
 
   /** A webhook in Plane's shape; the secret only when asked (just made or regenerated). */
   private async webhookView(row: Record<string, SqlStorageValue>, withSecret = false) {
-    const config = await openWebhook(this.env.SESSION_SECRET, String(row.id), String(row.config));
+    const config = await openWebhook(this.env, String(row.id), String(row.config));
     return {
       id: String(row.id),
       url: config.url,
@@ -2999,7 +3000,7 @@ export class WorkspaceDO extends DurableObject<Env> {
     this.sql.exec(
       "INSERT INTO webhooks (id, config, events, is_active, created_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
       id,
-      await sealWebhook(this.env.SESSION_SECRET, id, { url, secret: newWebhookSecret() }),
+      await sealWebhook(this.env, id, { url, secret: newWebhookSecret() }),
       JSON.stringify(eventsOf(input)),
       input.is_active === false ? 0 : 1,
       actorId,
@@ -3012,7 +3013,7 @@ export class WorkspaceDO extends DurableObject<Env> {
   async updateWebhook(id: string, input: Record<string, unknown>) {
     const row = this.webhookRow(id);
     if (!row) return fail(404, "not_found");
-    const config = await openWebhook(this.env.SESSION_SECRET, id, String(row.config));
+    const config = await openWebhook(this.env, id, String(row.config));
     if (input.url !== undefined) {
       const url = checkWebhookUrl(input.url);
       if (!url) return fail(400, "invalid_webhook_url");
@@ -3022,7 +3023,7 @@ export class WorkspaceDO extends DurableObject<Env> {
     const active = typeof input.is_active === "boolean" ? Number(input.is_active) : row.is_active;
     this.sql.exec(
       "UPDATE webhooks SET config = ?, events = ?, is_active = ?, updated_at = ? WHERE id = ?",
-      await sealWebhook(this.env.SESSION_SECRET, id, config),
+      await sealWebhook(this.env, id, config),
       JSON.stringify(events),
       active,
       Math.floor(Date.now() / 1000),
@@ -3039,10 +3040,10 @@ export class WorkspaceDO extends DurableObject<Env> {
   async regenerateWebhookSecret(id: string) {
     const row = this.webhookRow(id);
     if (!row) return fail(404, "not_found");
-    const config = await openWebhook(this.env.SESSION_SECRET, id, String(row.config));
+    const config = await openWebhook(this.env, id, String(row.config));
     this.sql.exec(
       "UPDATE webhooks SET config = ?, updated_at = ? WHERE id = ?",
-      await sealWebhook(this.env.SESSION_SECRET, id, { url: config.url, secret: newWebhookSecret() }),
+      await sealWebhook(this.env, id, { url: config.url, secret: newWebhookSecret() }),
       Math.floor(Date.now() / 1000),
       id
     );
@@ -3073,13 +3074,14 @@ export class WorkspaceDO extends DurableObject<Env> {
 
   private async postWebhook(webhookId: string, sealed: string, body: string) {
     try {
-      const { url, secret } = await openWebhook(this.env.SESSION_SECRET, webhookId, sealed);
+      const { url, secret } = await openWebhook(this.env, webhookId, sealed);
       const response = await fetch(url, {
         method: "POST",
         headers: {
           "content-type": "application/json",
           "user-agent": "Qwertyqas-Webhook/1",
           "x-plane-signature": await signWebhook(secret, body),
+          ...(await rsaSignatureHeaders(this.env, body)),
         },
         body,
         redirect: "manual",

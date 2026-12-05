@@ -747,7 +747,7 @@ export class AuthDO extends DurableObject<Env> {
        ON CONFLICT(id) DO UPDATE SET email = excluded.email, refresh_token = excluded.refresh_token,
        connected_by = excluded.connected_by, connected_at = excluded.connected_at`,
       email,
-      await seal(this.env.SESSION_SECRET, "gmail-refresh:v1", email, refreshToken),
+      await seal(this.env, "gmail-refresh:v1", email, refreshToken),
       actorId,
       now()
     );
@@ -786,7 +786,7 @@ export class AuthDO extends DurableObject<Env> {
       .exec<{ email: string; refresh_token: string }>("SELECT email, refresh_token FROM gmail_sender WHERE id = 1")
       .toArray()[0];
     if (!row || !googleEnabled(this.env)) return null;
-    const refreshToken = await unseal(this.env.SESSION_SECRET, "gmail-refresh:v1", row.email, row.refresh_token);
+    const refreshToken = await unseal(this.env, "gmail-refresh:v1", row.email, row.refresh_token);
     const accessToken = await refreshAccessToken(
       { GOOGLE_CLIENT_ID: this.env.GOOGLE_CLIENT_ID!, GOOGLE_CLIENT_SECRET: this.env.GOOGLE_CLIENT_SECRET! },
       refreshToken
@@ -1270,7 +1270,7 @@ export class AuthDO extends DurableObject<Env> {
         workspaceId
       );
     } else {
-      const sealed = await seal(this.env.SESSION_SECRET, "sso-secret:v1", workspaceId, secret.slice(0, 2000));
+      const sealed = await seal(this.env, "sso-secret:v1", workspaceId, secret.slice(0, 2000));
       this.sql.exec(
         `INSERT INTO sso_connections (workspace_id, issuer, client_id, client_secret, enforced, updated_by, updated_at)
          VALUES (?, ?, ?, ?, ?, ?, ?)
@@ -1314,7 +1314,7 @@ export class AuthDO extends DurableObject<Env> {
     const row = this.sql
       .exec<{ client_secret: string }>("SELECT client_secret FROM sso_connections WHERE workspace_id = ?", workspaceId)
       .toArray()[0];
-    return row ? unseal(this.env.SESSION_SECRET, "sso-secret:v1", workspaceId, row.client_secret) : null;
+    return row ? unseal(this.env, "sso-secret:v1", workspaceId, row.client_secret) : null;
   }
 
   /**

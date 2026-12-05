@@ -6,6 +6,7 @@
 //
 // Secrets are never stored here. Set them with:
 //   wrangler secret put SESSION_SECRET --env <preview|production>
+//   wrangler secret put RSA_SIGNING_KEY / RSA_SEALING_KEY --env <...>   (docs/rsa-keys.md)
 //   wrangler secret put R2_ACCOUNT_ID / R2_ACCESS_KEY_ID / R2_SECRET_ACCESS_KEY --env <...>
 {
   "$schema": "./node_modules/wrangler/config-schema.json",

@@ -10,6 +10,7 @@
 //   anywhere else.
 
 import type { TSqlLike } from "@plane/edge-sync";
+import type { TKeyEnv } from "../keys";
 import { seal, unseal } from "../seal";
 import type { TCommittedOp } from "./sync/types";
 
@@ -35,11 +36,11 @@ export const chatRequest = (url: string, text: string): { url: string; body: str
 const MAX_EXCERPT = 200;
 
 /** Encrypts a webhook address for one connection (see seal.ts). */
-export const sealSlackUrl = (sessionSecret: string, integrationId: string, url: string) =>
-  seal(sessionSecret, "slack-webhook:v1", integrationId, url);
+export const sealSlackUrl = (env: TKeyEnv, integrationId: string, url: string) =>
+  seal(env, "slack-webhook:v1", integrationId, url);
 
-export const openSlackUrl = (sessionSecret: string, integrationId: string, sealed: string) =>
-  unseal(sessionSecret, "slack-webhook:v1", integrationId, sealed);
+export const openSlackUrl = (env: TKeyEnv, integrationId: string, sealed: string) =>
+  unseal(env, "slack-webhook:v1", integrationId, sealed);
 
 // Messages
 

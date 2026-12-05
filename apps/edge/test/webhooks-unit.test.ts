@@ -5,12 +5,17 @@
 // what each batch sends, and the signature.
 
 import type { TSqlLike } from "@plane/edge-sync";
+import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
+import { fromBase64url } from "../src/auth/tokens";
+import { jwks } from "../src/keys";
 import {
   checkWebhookUrl,
   eventsOf,
   newWebhookSecret,
   openWebhook,
+  rsaSignatureHeaders,
+  rsaSignedText,
   sealWebhook,
   signWebhook,
   webhookEvents,
@@ -117,10 +122,43 @@ describe("webhook secrets and signatures", () => {
   });
 
   it("seals the address and secret so only the same webhook can open them", async () => {
-    const secret = "s".repeat(48);
-    const sealed = await sealWebhook(secret, "hook-1", { url: "https://example.com/x", secret: "plane_wh_1" });
+    const sealed = await sealWebhook(env, "hook-1", { url: "https://example.com/x", secret: "plane_wh_1" });
     expect(sealed).not.toContain("example.com");
-    expect(await openWebhook(secret, "hook-1", sealed)).toEqual({ url: "https://example.com/x", secret: "plane_wh_1" });
-    await expect(openWebhook(secret, "hook-2", sealed)).rejects.toThrow();
+    expect(await openWebhook(env, "hook-1", sealed)).toEqual({ url: "https://example.com/x", secret: "plane_wh_1" });
+    await expect(openWebhook(env, "hook-2", sealed)).rejects.toThrow();
+  });
+
+  it("signs time, delivery id and body with RSA, and a receiver verifies it with only the published JWKS", async () => {
+    const body = JSON.stringify({ webhook_id: "hook-1", events: [] });
+    const headers = await rsaSignatureHeaders(env, body, 1_800_000_000, "delivery-1");
+    expect(headers).toMatchObject({ "x-plane-timestamp": "1800000000", "x-plane-delivery": "delivery-1" });
+    // What a receiver does: fetch /.well-known/jwks.json, pick the key by kid, verify.
+    const published = (await jwks(env)).keys.find((key) => key.kid === headers["x-plane-signature-kid"]);
+    expect(published).toBeDefined();
+    const algorithm = { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" };
+    const publicKey = await crypto.subtle.importKey("jwk", published!, algorithm, false, ["verify"]);
+    const signature = fromBase64url(headers["x-plane-signature-rsa"]);
+    const verify = (timestamp: string, delivery: string, text: string) =>
+      crypto.subtle.verify(
+        algorithm,
+        publicKey,
+        signature,
+        new TextEncoder().encode(rsaSignedText(timestamp, delivery, text))
+      );
+    expect(await verify("1800000000", "delivery-1", body)).toBe(true);
+    expect(await verify("1800000000", "delivery-1", body.replace("hook-1", "hook-2"))).toBe(false);
+    // A replay with a fresh timestamp or another delivery id no longer matches the signature.
+    expect(await verify("1800000600", "delivery-1", body)).toBe(false);
+    expect(await verify("1800000000", "delivery-2", body)).toBe(false);
+    // The body alone is not what is signed.
+    expect(await crypto.subtle.verify(algorithm, publicKey, signature, new TextEncoder().encode(body))).toBe(false);
+  });
+
+  it("uses the current time and a new delivery id each time", async () => {
+    const before = Math.floor(Date.now() / 1000);
+    const a = await rsaSignatureHeaders(env, "{}");
+    const b = await rsaSignatureHeaders(env, "{}");
+    expect(Number(a["x-plane-timestamp"])).toBeGreaterThanOrEqual(before);
+    expect(a["x-plane-delivery"]).not.toBe(b["x-plane-delivery"]);
   });
 });

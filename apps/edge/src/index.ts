@@ -54,6 +54,7 @@ import {
 import { messagePage } from "./auth/page";
 import { seal, unseal } from "./seal";
 import { randomToken, signSessionToken, verifySessionToken } from "./auth/tokens";
+import { jwks } from "./keys";
 import type { Env } from "./env";
 import {
   assertSameOrigin,
@@ -162,7 +163,7 @@ const signedIn = async (request: Request, env: Env, result: { user: TUser; sessi
   await afterSignIn(request, env, result.user, result.session);
   const token = await signSessionToken(
     { sid: result.session.id, uid: result.user.id, exp: result.session.expiresAt },
-    env.SESSION_SECRET
+    env
   );
   const maxAge = result.session.expiresAt - Math.floor(Date.now() / 1000);
   return json(
@@ -187,7 +188,7 @@ const authenticate = async (request: Request, env: Env): Promise<{ user: TUser; 
     if (!user) throw new HttpError(401, "unauthenticated");
     return { user, session: null };
   }
-  const claims = await verifySessionToken(bearer ?? getCookie(request, SESSION_COOKIE), env.SESSION_SECRET);
+  const claims = await verifySessionToken(bearer ?? getCookie(request, SESSION_COOKIE), env);
   if (!claims) throw new HttpError(401, "unauthenticated");
   // Signature alone is not enough: the session may have been revoked (logout, password change).
   // The cache lets most requests skip the hop to the global AuthDO; session-cache.ts covers the lag.
@@ -363,7 +364,7 @@ route("GET", "/api/auth/google/callback", async (request, env, _params, url) => 
   }
   const { user, session } = result.value;
   await afterSignIn(request, env, user, session);
-  const token = await signSessionToken({ sid: session.id, uid: user.id, exp: session.expiresAt }, env.SESSION_SECRET);
+  const token = await signSessionToken({ sid: session.id, uid: user.id, exp: session.expiresAt }, env);
   const headers = new Headers({ location: saved.next });
   headers.append("set-cookie", sessionCookie(env.APP_ORIGIN, token, session.expiresAt - Math.floor(Date.now() / 1000)));
   headers.append("set-cookie", oauthCookie(env, "", 0));
@@ -437,7 +438,7 @@ route("GET", "/api/auth/github/callback", async (request, env, _params, url) => 
   }
   const { user, session } = result.value;
   await afterSignIn(request, env, user, session);
-  const token = await signSessionToken({ sid: session.id, uid: user.id, exp: session.expiresAt }, env.SESSION_SECRET);
+  const token = await signSessionToken({ sid: session.id, uid: user.id, exp: session.expiresAt }, env);
   const headers = new Headers({ location: saved.next });
   headers.append("set-cookie", sessionCookie(env.APP_ORIGIN, token, session.expiresAt - Math.floor(Date.now() / 1000)));
   headers.append("set-cookie", githubCookie(env, "", 0));
@@ -916,7 +917,7 @@ route("POST", "/api/auth/sso/start", async (request, env) => {
   const nonce = oidcRandom();
   const verifier = oidcRandom(48);
   const flow = JSON.stringify({ state, nonce, verifier, workspaceId: connection.workspaceId });
-  const sealed = await seal(env.SESSION_SECRET, "sso-flow:v1", "sso", flow);
+  const sealed = await seal(env, "sso-flow:v1", "sso", flow);
   const origin = new URL(env.APP_ORIGIN).origin;
   const url = authorizeUrl(provider, {
     clientId: connection.clientId,
@@ -935,7 +936,7 @@ route("GET", "/api/auth/sso/callback", async (request, env, _params, url) => {
   try {
     const cookie = getCookie(request, SSO_COOKIE);
     if (!cookie) throw new Error("no cookie");
-    flow = JSON.parse(await unseal(env.SESSION_SECRET, "sso-flow:v1", "sso", cookie)) as typeof flow;
+    flow = JSON.parse(await unseal(env, "sso-flow:v1", "sso", cookie)) as typeof flow;
   } catch {
     return ssoProblem(env, "This sign-in expired or was started in another browser. Please start again.");
   }
@@ -983,7 +984,7 @@ route("GET", "/api/auth/sso/callback", async (request, env, _params, url) => {
   });
   if (!joined.ok && joined.code !== "already_a_member") console.error("sso join failed", joined.code);
   const slug = (await authStub(env).listWorkspaces(user.id)).find((w) => w.id === flow.workspaceId)?.slug ?? "";
-  const token = await signSessionToken({ sid: session.id, uid: user.id, exp: session.expiresAt }, env.SESSION_SECRET);
+  const token = await signSessionToken({ sid: session.id, uid: user.id, exp: session.expiresAt }, env);
   const headers = new Headers({ location: `${origin}/${slug}` });
   headers.append("set-cookie", sessionCookie(env.APP_ORIGIN, token, session.expiresAt - Math.floor(Date.now() / 1000)));
   headers.append("set-cookie", ssoCookie(env, "", 0));
@@ -2708,6 +2709,12 @@ export default {
       } catch (error) {
         return withSecurityHeaders(errorResponse(error));
       }
+    }
+    // The public half of RSA_SIGNING_KEY, for webhook receivers (src/keys.ts).
+    if (url.pathname === "/.well-known/jwks.json") {
+      return Response.json(await jwks(env), {
+        headers: { "cache-control": "public, max-age=300", "access-control-allow-origin": "*" },
+      });
     }
     if (!url.pathname.startsWith("/api/") && url.pathname !== "/collaboration") {
       return env.ASSETS ? env.ASSETS.fetch(request) : new Response("not found", { status: 404 });

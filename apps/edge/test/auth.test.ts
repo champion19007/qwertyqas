@@ -21,7 +21,7 @@ describe("password sign-up and login", () => {
     const response = await call("/api/auth/signup", { body: { email, password: "a-strong-password" } });
     expect(response.status).toBe(201);
     const cookie = response.headers.get("set-cookie") ?? "";
-    expect(cookie).toMatch(/^qq_session=v1\./);
+    expect(cookie).toMatch(/^qq_session=eyJ[\w-]+\.[\w-]+\.[\w-]+;/);
     expect(cookie).toContain("HttpOnly");
     expect(cookie).toContain("SameSite=Lax");
     const body = (await response.json()) as { user: { email: string; hasPassword: boolean } };

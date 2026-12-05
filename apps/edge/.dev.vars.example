@@ -1,6 +1,10 @@
 # Copy to .dev.vars for `wrangler dev`. .dev.vars is git-ignored; never commit it.
 # Generate a value with: openssl rand -base64 48
 SESSION_SECRET=
+# RSA private keys: PKCS#8, as base64 on one line (PEM header lines optional). `pnpm --filter=edge dev:local`
+# fills these in; to make them yourself see docs/rsa-keys.md.
+RSA_SIGNING_KEY=
+RSA_SEALING_KEY=
 # Only needed to test signed R2 upload/download URLs locally.
 R2_ACCOUNT_ID=
 R2_ACCESS_KEY_ID=

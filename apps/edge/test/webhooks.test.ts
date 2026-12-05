@@ -4,7 +4,8 @@
 // Webhooks: signed POSTs to an admin's address after changes (workspace/webhooks.ts).
 
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { signWebhook } from "../src/workspace/webhooks";
+import { fromBase64url } from "../src/auth/tokens";
+import { rsaSignedText, signWebhook } from "../src/workspace/webhooks";
 import { call, callJson } from "./helpers";
 import { expectCommitted, op, setupProject, uuid } from "./sync-helpers";
 
@@ -77,12 +78,25 @@ describe("webhooks", () => {
   it("sends signed changes for the events it wants, and nothing when switched off", async () => {
     const p = await setup();
     const { webhook } = (await p.create({ url: URL_OK, issue: true })).body;
-    const sent: { url: string; body: string; signature: string }[] = [];
+    const sent: {
+      url: string;
+      body: string;
+      signature: string;
+      rsa: string;
+      kid: string;
+      timestamp: string;
+      delivery: string;
+    }[] = [];
     vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
+      const headers = new Headers(init?.headers);
       sent.push({
         url: String(input),
         body: String(init?.body),
-        signature: String(new Headers(init?.headers).get("x-plane-signature")),
+        signature: String(headers.get("x-plane-signature")),
+        rsa: String(headers.get("x-plane-signature-rsa")),
+        kid: String(headers.get("x-plane-signature-kid")),
+        timestamp: String(headers.get("x-plane-timestamp")),
+        delivery: String(headers.get("x-plane-delivery")),
       });
       return new Response("ok");
     });
@@ -110,6 +124,22 @@ describe("webhooks", () => {
     ]);
     // The receiver checks the signature with the secret it was shown.
     expect(sent[0]!.signature).toBe(await signWebhook(webhook.secret_key!, sent[0]!.body));
+    // Or the RSA signature, with only the public key published at /.well-known/jwks.json.
+    const jwks = await call("/.well-known/jwks.json", { origin: null });
+    expect(jwks.headers.get("cache-control")).toBe("public, max-age=300");
+    const { keys } = (await jwks.json()) as { keys: (JsonWebKey & { kid: string })[] };
+    const published = keys.find((key) => key.kid === sent[0]!.kid);
+    expect(published).not.toHaveProperty("d");
+    const algorithm = { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" };
+    const publicKey = await crypto.subtle.importKey("jwk", published!, algorithm, false, ["verify"]);
+    const valid = await crypto.subtle.verify(
+      algorithm,
+      publicKey,
+      fromBase64url(sent[0]!.rsa),
+      new TextEncoder().encode(rsaSignedText(sent[0]!.timestamp, sent[0]!.delivery, sent[0]!.body))
+    );
+    expect(valid).toBe(true);
+    expect(Math.abs(Number(sent[0]!.timestamp) - Date.now() / 1000)).toBeLessThan(60);
 
     await call(`${p.path}/${webhook.id}`, { method: "PATCH", token: p.admin.token, body: { is_active: false } });
     await p.createItem(p.member, { name: "Quietly" });

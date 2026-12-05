@@ -5,6 +5,7 @@
 // End to end: the real Worker and Durable Objects (apps/edge) run locally under wrangler,
 // and two SyncClients on in-memory SQLite talk to it over real WebSockets.
 
+import { generateKeyPairSync } from "node:crypto";
 import { createServer } from "node:net";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -13,6 +14,10 @@ import { SyncClient, type TSocketLike } from "../src/client";
 import type { TSnapshot } from "../src/types";
 import { memoryDb } from "./fakes";
 
+const rsaKey = () =>
+  generateKeyPairSync("rsa", { modulusLength: 2048 })
+    .privateKey.export({ type: "pkcs8", format: "der" })
+    .toString("base64");
 const CONFIG = fileURLToPath(new URL("../../../apps/edge/wrangler.jsonc", import.meta.url));
 
 const freePort = () =>
@@ -101,6 +106,8 @@ describe("sync client against the real Worker", () => {
       vars: {
         APP_ORIGIN: base,
         SESSION_SECRET: "e2e-only-session-secret-0123456789abcdef",
+        RSA_SIGNING_KEY: rsaKey(),
+        RSA_SEALING_KEY: rsaKey(),
         MAIL_MODE: "capture",
         PASSWORD_ITERATIONS: "1000",
       },

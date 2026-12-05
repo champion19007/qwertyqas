@@ -26,8 +26,19 @@ export interface Env {
   APP_ORIGIN: string;
   /** Public source repository (AGPL-3.0 section 13). */
   SOURCE_URL: string;
-  /** HMAC key for session tokens. Secret; at least 32 random bytes. */
+  /**
+   * Secret; at least 32 random bytes. Opens session tokens and sealed values made before the RSA
+   * keys, and derives provider webhook secrets.
+   */
   SESSION_SECRET: string;
+  /** RSA private key (PKCS#8 PEM or JWK) that signs session tokens and webhooks. Secret; see src/keys.ts. */
+  RSA_SIGNING_KEY: string;
+  /** The signing key before the last rotation, so its tokens keep working until they expire. Secret. */
+  RSA_SIGNING_KEY_PREVIOUS?: string;
+  /** RSA private key (PKCS#8 PEM or JWK) that unwraps sealed secrets (seal.ts). Secret. */
+  RSA_SEALING_KEY: string;
+  /** The sealing key before the last rotation, so values sealed with it still open. Secret. */
+  RSA_SEALING_KEY_PREVIOUS?: string;
   /**
    * Comma-separated email addresses that are instance admins, whoever signed up first (secret, so
    * the addresses are not in the repository). Applied when the auth object starts and on sign-up.

@@ -140,3 +140,14 @@ export const connect = async (slug: string, user: TTestUser, origin: string = OR
   };
   return { status: response.status, socket, client };
 };
+
+/** A new RSA private key as base64 PKCS#8, the way a Worker secret holds it (for signing or sealing). */
+export const newRsaKey = async () => {
+  const algorithm = { name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]) };
+  const pair = (await crypto.subtle.generateKey({ ...algorithm, hash: "SHA-256" }, true, [
+    "sign",
+    "verify",
+  ])) as CryptoKeyPair;
+  const der = new Uint8Array((await crypto.subtle.exportKey("pkcs8", pair.privateKey)) as ArrayBuffer);
+  return btoa(String.fromCharCode(...der));
+};
