@@ -250,6 +250,12 @@ function BoardList({ workspaceSlug, projectId }: Props) {
   );
 }
 
+/** A card's properties with the grouping field set to a column's value (null: "Not set"). */
+const movedProperties = (properties: BoardCard["properties"], fieldId: string, value: string | null) => {
+  const { [fieldId]: _old, ...rest } = properties;
+  return value === null ? rest : { ...rest, [fieldId]: value };
+};
+
 function displayValue(value: string | number | boolean | undefined, t: (key: string) => string): string {
   return typeof value === "boolean"
     ? t(value ? "agile.boards.yes" : "agile.boards.no")
@@ -269,6 +275,9 @@ function BoardDetail({ workspaceSlug, projectId, boardId }: Required<Props>) {
   const [notice, setNotice] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [converting, setConverting] = useState<string | null>(null);
+  // Dragging a card onto another column sets the grouping field to that column's value.
+  const [dragging, setDragging] = useState<string | null>(null);
+  const [dropColumn, setDropColumn] = useState<string | null>(null);
   const board = useSWR(["board", workspaceSlug, projectId, boardId], () =>
     boardsService.board(workspaceSlug, projectId, boardId)
   );
@@ -289,6 +298,31 @@ function BoardDetail({ workspaceSlug, projectId, boardId }: Required<Props>) {
       setError(planningError(cause));
     } finally {
       setConverting(null);
+    }
+  }
+  async function move(cardId: string, value: string | null) {
+    const card = cards.data?.results.find((item) => item.id === cardId);
+    if (!grouping || !card || (card.properties[grouping.id] ?? null) === value) return;
+    const properties = { [grouping.id]: value };
+    setError(null);
+    // Move it on screen at once; the save below confirms or puts it back.
+    void cards.mutate(
+      (data) =>
+        data && {
+          ...data,
+          results: data.results.map((item) =>
+            item.id === cardId ? { ...item, properties: movedProperties(item.properties, grouping.id, value) } : item
+          ),
+        },
+      { revalidate: false }
+    );
+    try {
+      await boardsService.saveCard(workspaceSlug, projectId, boardId, { properties }, cardId);
+      setNotice(t("agile.boards.card_saved"));
+    } catch (cause) {
+      setError(planningError(cause));
+    } finally {
+      void cards.mutate();
     }
   }
   function saved() {
@@ -338,12 +372,24 @@ function BoardDetail({ workspaceSlug, projectId, boardId }: Required<Props>) {
       )
     );
   }
+  const canDrag = (card: BoardCard) =>
+    !!grouping && card.can_edit && !card.is_archived && !board.data?.is_archived && editing === undefined;
   function cardContent(card: BoardCard, fields: BoardField[]) {
     return (
       <article
         key={card.id}
         aria-label={card.title}
-        className="min-w-0 space-y-3 rounded border border-strong bg-surface-1 p-4"
+        draggable={canDrag(card)}
+        onDragStart={(event) => {
+          event.dataTransfer.setData("text/plain", card.id);
+          event.dataTransfer.effectAllowed = "move";
+          setDragging(card.id);
+        }}
+        onDragEnd={() => {
+          setDragging(null);
+          setDropColumn(null);
+        }}
+        className={`min-w-0 space-y-3 rounded border border-strong bg-surface-1 p-4 ${canDrag(card) ? "cursor-grab active:cursor-grabbing" : ""} ${dragging === card.id ? "opacity-50" : ""}`}
       >
         <h3 className="font-medium break-words text-primary">
           {card.title}
@@ -582,31 +628,57 @@ function BoardDetail({ workspaceSlug, projectId, boardId }: Required<Props>) {
                         </table>
                       </div>
                     ) : (
-                      <div className="flex items-start gap-4 overflow-x-auto pb-4">
-                        {(grouping ? [...(grouping.options ?? []), null] : [null]).map((value) => {
-                          const label = value ?? (grouping ? t("agile.boards.not_set") : t("agile.boards.cards"));
-                          const items = (cards.data?.results ?? []).filter(
-                            (card) => !grouping || (card.properties[grouping.id] ?? null) === value
-                          );
-                          return (
-                            <section
-                              key={value === null ? "unset" : `value:${value}`}
-                              aria-label={`${label} cards`}
-                              className="w-80 shrink-0 space-y-3 rounded-md bg-layer-1 p-3"
-                            >
-                              <h2 className="font-semibold text-primary">
-                                {label} ({items.length})
-                              </h2>
-                              {items.length === 0 && (
-                                <p className="text-13 text-secondary">{t("agile.boards.group_empty")}</p>
-                              )}
-                              {items.map((card) =>
-                                cardContent(card, board.data?.fields.filter((field) => field.id !== grouping?.id) ?? [])
-                              )}
-                            </section>
-                          );
-                        })}
-                      </div>
+                      <>
+                        {grouping && !board.data?.is_archived && (
+                          <p className="text-12 text-tertiary">
+                            Drag a card to another column to change its {grouping.name.toLowerCase()}.
+                          </p>
+                        )}
+                        <div className="flex items-start gap-4 overflow-x-auto pb-4">
+                          {(grouping ? [...(grouping.options ?? []), null] : [null]).map((value) => {
+                            const label = value ?? (grouping ? t("agile.boards.not_set") : t("agile.boards.cards"));
+                            const items = (cards.data?.results ?? []).filter(
+                              (card) => !grouping || (card.properties[grouping.id] ?? null) === value
+                            );
+                            const column = value === null ? "unset" : `value:${value}`;
+                            return (
+                              <section
+                                key={column}
+                                aria-label={`${label} cards`}
+                                onDragOver={(event) => {
+                                  if (!dragging) return;
+                                  event.preventDefault();
+                                  event.dataTransfer.dropEffect = "move";
+                                  setDropColumn(column);
+                                }}
+                                onDragLeave={(event) => {
+                                  if (!event.currentTarget.contains(event.relatedTarget as Node)) setDropColumn(null);
+                                }}
+                                onDrop={(event) => {
+                                  event.preventDefault();
+                                  setDropColumn(null);
+                                  setDragging(null);
+                                  void move(event.dataTransfer.getData("text/plain"), value);
+                                }}
+                                className={`w-80 shrink-0 space-y-3 rounded-md bg-layer-1 p-3 transition-colors ${dropColumn === column ? "bg-accent-subtle outline-2 outline-offset-2 outline-accent-strong" : ""}`}
+                              >
+                                <h2 className="font-semibold text-primary">
+                                  {label} ({items.length})
+                                </h2>
+                                {items.length === 0 && (
+                                  <p className="text-13 text-secondary">{t("agile.boards.group_empty")}</p>
+                                )}
+                                {items.map((card) =>
+                                  cardContent(
+                                    card,
+                                    board.data?.fields.filter((field) => field.id !== grouping?.id) ?? []
+                                  )
+                                )}
+                              </section>
+                            );
+                          })}
+                        </div>
+                      </>
                     )}
                     {cards.data.count > 0 && (
                       <Pagination

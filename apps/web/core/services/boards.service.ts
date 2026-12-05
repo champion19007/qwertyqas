@@ -64,7 +64,13 @@ class BoardsService extends APIService {
   ): Promise<PlanningPage<BoardCard>> {
     return (await this.get(`${this.path(slug, projectId)}boards/${boardId}/cards/`, { params: { page, search } })).data;
   }
-  async saveCard(slug: string, projectId: string, boardId: string, data: CardInput, id?: string): Promise<BoardCard> {
+  async saveCard(
+    slug: string,
+    projectId: string,
+    boardId: string,
+    data: Partial<CardInput>,
+    id?: string
+  ): Promise<BoardCard> {
     const path = `${this.path(slug, projectId)}boards/${boardId}/cards/`;
     return (id ? await this.patch(`${path}${id}/`, data) : await this.post(path, data)).data;
   }

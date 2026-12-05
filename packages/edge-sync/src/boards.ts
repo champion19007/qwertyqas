@@ -52,6 +52,16 @@ export const BOARD_TEMPLATES: Record<string, TBoardTemplate> = {
       { id: "review_date", name: "Review date", type: "date" },
     ],
   },
+  decisions: {
+    name: "Decision log",
+    description: "Record what was decided, why, and who owns it, so nobody has to ask again.",
+    fields: [
+      select("status", "Status", ["Proposed", "Decided", "Revisited"]),
+      select("impact", "Impact", ["Low", "Medium", "High"]),
+      { id: "owner", name: "Owner", type: "text" },
+      { id: "decided_on", name: "Decided on", type: "date" },
+    ],
+  },
   risk: {
     name: "Risk register",
     description: "Assess risks and link mitigation work to delivery.",
