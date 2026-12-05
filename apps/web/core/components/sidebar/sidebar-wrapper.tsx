@@ -52,7 +52,7 @@ export const SidebarWrapper = observer(function SidebarWrapper(props: TSidebarWr
         {/* The switcher sits right above in the top bar. The controls float in the corner and show on
             hover (or keyboard focus), so the menu starts right under the switcher. */}
         <span className="sr-only">{title}</span>
-        <div className="absolute top-1.5 right-2 z-10 opacity-75 transition-opacity group-hover/sidebar:opacity-100 focus-within:opacity-100">
+        <div className="absolute top-1.5 right-2 z-10 opacity-0 transition-opacity group-hover/sidebar:opacity-100 focus-within:opacity-100">
           <div className="flex items-center gap-1 rounded-md bg-canvas/90 p-0.5 backdrop-blur-xs">
             <div className="flex items-center gap-1">
               <IconButton

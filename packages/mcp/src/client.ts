@@ -6,7 +6,7 @@ export interface TMcpClientConfig {
   apiToken: string;
 }
 
-export class QwertyqasMcpClient {
+export class FridayMcpClient {
   constructor(private config: TMcpClientConfig) {}
 
   async forwardRpc(rpcMessage: unknown): Promise<unknown> {

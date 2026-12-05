@@ -263,7 +263,7 @@ describe("restore test", () => {
     expect(result.problems.join("\n")).toMatch(/lifecycle rule/);
     expect(result.problems.join("\n")).toMatch(/No export of workspace/);
     expect(sent).toHaveLength(1);
-    expect(sent[0]!.subject).toBe("[Qwertyqas] Restore test failed");
+    expect(sent[0]!.subject).toBe("[Friday] Restore test failed");
   });
 
   it("runs from the hourly trigger only at 03:00 UTC", async () => {
@@ -286,7 +286,7 @@ describe("alerts", () => {
     for (let i = 1; i < MAX_ALERTS_PER_DAY; i++) await sendAlert(target, `other-${i}`, "Other", "text", deps);
     expect(await sendAlert(target, "one-too-many", "Late", "text", deps)).toBe("daily_cap");
     expect(sent).toHaveLength(MAX_ALERTS_PER_DAY);
-    expect(sent[0]).toMatchObject({ to: "ops@example.com", subject: "[Qwertyqas] Disk" });
+    expect(sent[0]).toMatchObject({ to: "ops@example.com", subject: "[Friday] Disk" });
   });
 
   it("does not mark an alert as sent when sending fails, so the next check retries", async () => {
@@ -344,9 +344,9 @@ describe("usage and error checks", () => {
     const result = await checkUsage(configured, deps);
     expect("failures" in result && result.failures).toEqual([]);
     expect(sent.map((m) => m.subject).toSorted()).toEqual([
-      "[Qwertyqas] Durable Object SQL rows written at 75% of the free plan",
-      "[Qwertyqas] R2 class A operations (writes, lists) at 80% of the free plan",
-      "[Qwertyqas] Worker requests at 75% of the free plan",
+      "[Friday] Durable Object SQL rows written at 75% of the free plan",
+      "[Friday] R2 class A operations (writes, lists) at 80% of the free plan",
+      "[Friday] Worker requests at 75% of the free plan",
     ]);
   });
 
@@ -358,7 +358,7 @@ describe("usage and error checks", () => {
     const result = await checkUsage(configured, deps);
     expect("failures" in result && result.failures).toEqual(["do-duration: unknown field activeTime"]);
     expect(sent).toHaveLength(1);
-    expect(sent[0]!.subject).toBe("[Qwertyqas] Usage check is failing");
+    expect(sent[0]!.subject).toBe("[Friday] Usage check is failing");
   });
 
   it("alerts on an error spike", async () => {
@@ -373,7 +373,7 @@ describe("usage and error checks", () => {
     }));
     const { deps, sent } = testDeps({ fetch: fetcher });
     expect(await checkErrors(configured, deps)).toMatchObject({ spike: true });
-    expect(sent.map((m) => m.subject)).toEqual(["[Qwertyqas] Error spike"]);
+    expect(sent.map((m) => m.subject)).toEqual(["[Friday] Error spike"]);
   });
 });
 
@@ -381,7 +381,7 @@ describe("email through Resend", () => {
   it("posts the message with the API key and sender", async () => {
     const requests: Request[] = [];
     const mailer = createMailer(
-      { MAIL_MODE: "resend", RESEND_API_KEY: "re_test", MAIL_FROM: "Qwertyqas <noreply@example.com>" },
+      { MAIL_MODE: "resend", RESEND_API_KEY: "re_test", MAIL_FROM: "Friday <noreply@example.com>" },
       () => undefined,
       (async (input: RequestInfo | URL, init?: RequestInit) => {
         requests.push(new Request(input, init));
@@ -392,7 +392,7 @@ describe("email through Resend", () => {
     expect(requests[0]!.url).toBe("https://api.resend.com/emails");
     expect(requests[0]!.headers.get("authorization")).toBe("Bearer re_test");
     expect(await requests[0]!.json()).toEqual({
-      from: "Qwertyqas <noreply@example.com>",
+      from: "Friday <noreply@example.com>",
       to: ["a@example.com"],
       subject: "Hi",
       text: "Body",

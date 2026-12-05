@@ -658,7 +658,7 @@ export const createTestEdge = async (options: { writeWaitMs?: number } = {}): Pr
     runAiAgent: () =>
       Promise.resolve({
         mode: "guide",
-        summary: "How Qwertyqas works",
+        summary: "How Friday works",
         reply: "Use Projects, Work Items, Relations, and Risk registers.",
         highlights: [],
         suggestedCommands: [],

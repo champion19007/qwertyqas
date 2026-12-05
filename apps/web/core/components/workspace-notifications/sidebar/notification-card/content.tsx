@@ -203,6 +203,10 @@ export function NotificationContent({
   const showConnector =
     contentDetails?.showConnector !== undefined ? contentDetails.showConnector : shouldShowConnector(notificationField);
 
+  const value = renderValue();
+  // A comment that already ends a sentence gets no second full stop.
+  const endsSentence = typeof value === "string" && /[.!?…]\s*$/.test(value);
+
   return (
     <>
       {renderTriggerName()}
@@ -210,7 +214,7 @@ export function NotificationContent({
       {verb !== "deleted" && (
         <>
           {showConnector && <span className="text-tertiary">to </span>}
-          <span className="font-medium text-primary">{renderValue()}</span>
+          <span className="font-medium text-primary">{value}</span>
           {notificationField === "comment" && renderCommentBox && (
             <div className="origin-left scale-75">
               <LiteTextEditor
@@ -226,7 +230,7 @@ export function NotificationContent({
               />
             </div>
           )}
-          {"."}
+          {!endsSentence && "."}
         </>
       )}
     </>

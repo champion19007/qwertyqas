@@ -195,8 +195,8 @@
         "primary_button": {
           "text": "Tạo mục công việc đầu tiên của bạn",
           "comic": {
-            "title": "Mục công việc là khối xây dựng cơ bản trong Qwertyqas.",
-            "description": "Thiết kế lại giao diện Qwertyqas, định vị lại thương hiệu công ty hoặc ra mắt hệ thống phun nhiên liệu mới đều là ví dụ về mục công việc có thể chứa các mục công việc con."
+            "title": "Mục công việc là khối xây dựng cơ bản trong Friday.",
+            "description": "Thiết kế lại giao diện Friday, định vị lại thương hiệu công ty hoặc ra mắt hệ thống phun nhiên liệu mới đều là ví dụ về mục công việc có thể chứa các mục công việc con."
           }
         }
       },
@@ -271,8 +271,8 @@
   "project_page": {
     "empty_state": {
       "general": {
-        "title": "Viết ghi chú, tài liệu hoặc cơ sở kiến thức đầy đủ. Để trợ lý AI Galileo của Qwertyqas giúp bạn bắt đầu",
-        "description": "Trang là không gian ghi lại suy nghĩ trong Qwertyqas. Ghi lại các ghi chú cuộc họp, định dạng dễ dàng, nhúng mục công việc, sử dụng thư viện thành phần để bố cục và lưu tất cả trong ngữ cảnh dự án. Để hoàn thành nhanh bất kỳ tài liệu nào, bạn có thể gọi AI Galileo của Qwertyqas thông qua phím tắt hoặc nhấp nút.",
+        "title": "Viết ghi chú, tài liệu hoặc cơ sở kiến thức đầy đủ. Để trợ lý AI Galileo của Friday giúp bạn bắt đầu",
+        "description": "Trang là không gian ghi lại suy nghĩ trong Friday. Ghi lại các ghi chú cuộc họp, định dạng dễ dàng, nhúng mục công việc, sử dụng thư viện thành phần để bố cục và lưu tất cả trong ngữ cảnh dự án. Để hoàn thành nhanh bất kỳ tài liệu nào, bạn có thể gọi AI Galileo của Friday thông qua phím tắt hoặc nhấp nút.",
         "primary_button": {
           "text": "Tạo trang đầu tiên của bạn"
         }

@@ -24,8 +24,8 @@ import "@fontsource/material-symbols-rounded";
 // oxlint-disable-next-line import/no-unassigned-import -- side-effect font/style registration
 import "@fontsource/ibm-plex-mono";
 
-const APP_TITLE = "Qwertyqas Publish | Make your Qwertyqas boards public with one-click";
-const APP_DESCRIPTION = "Share project boards and collect feedback with Qwertyqas Publish.";
+const APP_TITLE = "Friday Publish | Make your Friday boards public with one-click";
+const APP_DESCRIPTION = "Share project boards and collect feedback with Friday Publish.";
 
 export const links: Route.LinksFunction = () => [
   { rel: "icon", type: "image/svg+xml", href: brandIcon },

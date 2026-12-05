@@ -228,7 +228,7 @@ const suggestSubtasksWithAiOrFallback = async (
       {
         system:
           `${APP_ONLY_AI_RULES}\n\n` +
-          "You are the Qwertyqas Digital PM breaking down an unsplit work item into 2-3 small concrete sub-tasks. " +
+          "You are the Friday Digital PM breaking down an unsplit work item into 2-3 small concrete sub-tasks. " +
           'Return ONLY JSON: {"tasks":[{"name":string,"priority":"urgent"|"high"|"medium"|"low"}]}',
         prompt: `Project: ${projectName}\nParent work item: ${item.name}\nDetails: ${item.description || "(none)"}`,
         maxTokens: 350,

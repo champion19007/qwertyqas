@@ -11,4 +11,4 @@ export default function ResetPasswordLayout() {
   return <Outlet />;
 }
 
-export const meta: Route.MetaFunction = () => [{ title: "Reset Password - Qwertyqas" }];
+export const meta: Route.MetaFunction = () => [{ title: "Reset Password - Friday" }];

@@ -204,7 +204,7 @@ describe("Qwen runner, app-only rules, and AI Agent", () => {
       body: { prompt: "What is the capital of France?" },
     });
     expect(askAiRefused.status).toBe(200);
-    expect(askAiRefused.body.response).toContain("I only work with Qwertyqas");
+    expect(askAiRefused.body.response).toContain("I only work with Friday");
 
     // Local Qwertyqas planner handles project creation and problem/risk/dependency commands without remote AI.
     const wertyPlan = await callJson<{

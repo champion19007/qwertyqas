@@ -5,7 +5,7 @@
       "not_right_now": "Teď ne",
       "create_project": {
         "title": "Vytvořit projekt",
-        "description": "Většina věcí začíná projektem v Qwertyqas.",
+        "description": "Většina věcí začíná projektem v Friday.",
         "cta": "Začít"
       },
       "invite_team": {
@@ -19,7 +19,7 @@
         "cta": "Konfigurovat tento prostor"
       },
       "personalize_account": {
-        "title": "Přizpůsobte si Qwertyqas.",
+        "title": "Přizpůsobte si Friday.",
         "description": "Vyberte si obrázek, barvy a další.",
         "cta": "Personalizovat nyní"
       },
@@ -53,7 +53,7 @@
       }
     },
     "new_at_plane": {
-      "title": "Novinky v Qwertyqas"
+      "title": "Novinky v Friday"
     },
     "quick_tutorial": {
       "title": "Rychlý tutoriál"

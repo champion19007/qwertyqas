@@ -4,9 +4,9 @@
   "display": "standalone",
   "scope": "/",
   "start_url": "/",
-  "name": "Qwertyqas | Accelerate software development with peace.",
-  "short_name": "Qwertyqas",
-  "description": "Qwertyqas accelerated the software development by order of magnitude for agencies and product companies.",
+  "name": "Friday | Accelerate software development with peace.",
+  "short_name": "Friday",
+  "description": "Friday accelerated the software development by order of magnitude for agencies and product companies.",
   "icons": [
     {
       "src": "/icon-192x192.png",

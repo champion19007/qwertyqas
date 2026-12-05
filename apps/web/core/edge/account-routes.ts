@@ -38,7 +38,7 @@ route("GET", "/api/instances", async (_request, context) => {
   return {
     instance: {
       id: "edge",
-      instance_name: "Qwertyqas",
+      instance_name: "Friday",
       is_setup_done: true,
       is_activated: true,
       is_signup_screen_visited: true,
@@ -244,7 +244,9 @@ route("GET", "/api/workspaces/:slug", async (_r, context, { slug }) => {
 
 route("POST", "/api/workspaces", async (request, context) => {
   const body = bodyOf(request.body);
-  const workspace = await context.api.createWorkspace(String(body.slug ?? ""), String(body.name ?? ""));
+  // The answer to "does your team work in sprints?" (lib/workspace-mode.ts), when the form sent one.
+  const mode = typeof body.mode === "string" ? body.mode : undefined;
+  const workspace = await context.api.createWorkspace(String(body.slug ?? ""), String(body.name ?? ""), mode);
   return toWorkspace(workspace);
 });
 

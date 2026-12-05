@@ -182,18 +182,18 @@
       "description": "Konfigurieren Sie automatisierte Aktionen, um Ihren Projektmanagement-Workflow zu optimieren und manuelle Aufgaben zu reduzieren.",
       "auto-archive": {
         "title": "Geschlossene Arbeitselemente automatisch archivieren",
-        "description": "Qwertyqas archiviert automatisch Arbeitselemente, die abgeschlossen oder abgebrochen wurden.",
+        "description": "Friday archiviert automatisch Arbeitselemente, die abgeschlossen oder abgebrochen wurden.",
         "duration": "Arbeitselemente automatisch archivieren, die geschlossen sind seit"
       },
       "auto-close": {
         "title": "Arbeitselemente automatisch schließen",
-        "description": "Qwertyqas schließt automatisch Arbeitselemente, die nicht abgeschlossen oder abgebrochen wurden.",
+        "description": "Friday schließt automatisch Arbeitselemente, die nicht abgeschlossen oder abgebrochen wurden.",
         "duration": "Arbeitselemente automatisch schließen, die inaktiv sind seit",
         "auto_close_status": "Auto-Schließ-Status"
       },
       "auto-remind": {
         "title": "Automatische Erinnerungen",
-        "description": "Qwertyqas wird automatische Erinnerungen via E-Mail und in-App-Benachrichtigungen senden, um Ihr Team auf den Lauf der Dinge zu halten.",
+        "description": "Friday wird automatische Erinnerungen via E-Mail und in-App-Benachrichtigungen senden, um Ihr Team auf den Lauf der Dinge zu halten.",
         "duration": "Erinnerung vor"
       }
     },
@@ -371,7 +371,7 @@
         },
         "email": {
           "title": "E-Mail",
-          "description": "Sammeln Sie neue Arbeitselemente von allen, die eine E-Mail an eine Qwertyqas-E-Mail-Adresse senden.",
+          "description": "Sammeln Sie neue Arbeitselemente von allen, die eine E-Mail an eine Friday-E-Mail-Adresse senden.",
           "fieldName": "E-Mail-ID"
         },
         "form": {

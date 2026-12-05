@@ -384,7 +384,7 @@
       "add_role": "Tambahkan peran",
       "export_pack": "Ekspor paket perencanaan",
       "save_template": "Simpan templat proyek",
-      "import_file": "Ekspor JSON Taiga atau paket perencanaan Qwertyqas",
+      "import_file": "Ekspor JSON Taiga atau paket perencanaan Friday",
       "import_limits": "Hingga 10 MB dan 5.000 item kerja. Impor menambahkan data ke proyek ini.",
       "import_apply": "Impor ke proyek ini",
       "retry": "Coba lagi",

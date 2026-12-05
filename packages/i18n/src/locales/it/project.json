@@ -195,8 +195,8 @@
         "primary_button": {
           "text": "Crea il tuo primo elemento di lavoro",
           "comic": {
-            "title": "Gli elementi di lavoro sono i mattoni fondamentali in Qwertyqas.",
-            "description": "Ridisegna l'interfaccia di Qwertyqas, rebranding dell'azienda o lancia il nuovo sistema di iniezione del carburante sono esempi di elementi di lavoro che probabilmente hanno sotto-elementi."
+            "title": "Gli elementi di lavoro sono i mattoni fondamentali in Friday.",
+            "description": "Ridisegna l'interfaccia di Friday, rebranding dell'azienda o lancia il nuovo sistema di iniezione del carburante sono esempi di elementi di lavoro che probabilmente hanno sotto-elementi."
           }
         }
       },
@@ -271,8 +271,8 @@
   "project_page": {
     "empty_state": {
       "general": {
-        "title": "Scrivi una nota, un documento o una vera e propria base di conoscenza. Fai partire Galileo, l'assistente AI di Qwertyqas, per aiutarti a iniziare",
-        "description": "Le pagine sono spazi per appunti in Qwertyqas. Prendi note durante le riunioni, formattale facilmente, inserisci elementi di lavoro, disponili usando una libreria di componenti e tienili tutti nel contesto del tuo progetto. Per velocizzare qualsiasi documento, invoca Galileo, l'IA di Qwertyqas, con una scorciatoia o con il clic di un pulsante.",
+        "title": "Scrivi una nota, un documento o una vera e propria base di conoscenza. Fai partire Galileo, l'assistente AI di Friday, per aiutarti a iniziare",
+        "description": "Le pagine sono spazi per appunti in Friday. Prendi note durante le riunioni, formattale facilmente, inserisci elementi di lavoro, disponili usando una libreria di componenti e tienili tutti nel contesto del tuo progetto. Per velocizzare qualsiasi documento, invoca Galileo, l'IA di Friday, con una scorciatoia o con il clic di un pulsante.",
         "primary_button": {
           "text": "Crea la tua prima pagina"
         }

@@ -6,7 +6,6 @@
 
 import { useMemo, useCallback } from "react";
 import { Columns3, ListOrdered, ReceiptText, Target } from "lucide-react";
-// plane imports
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { CycleIcon, IntakeIcon, ModuleIcon, PageIcon, ViewsIcon, WorkItemsIcon } from "@plane/propel/icons";
 import type { EUserProjectRoles, IPartialProject } from "@plane/types";
@@ -146,9 +145,8 @@ export const useNavigationItems = ({
     const navItems = baseNavigation(workspaceSlug, projectId);
 
     // Filter by permissions and shouldRender
-    const enabled = navItems.filter((item) => item.shouldRender).map((item) => item.key);
     const filteredItems = navItems.filter((item) => {
-      if (!item.shouldRender || isHiddenInMode(mode, item.key, enabled)) return false;
+      if (!item.shouldRender || isHiddenInMode(mode, item.key)) return false;
       const hasAccess = allowPermissions(item.access, EUserPermissionsLevel.PROJECT, workspaceSlug, project?.id ?? "");
       return hasAccess;
     });

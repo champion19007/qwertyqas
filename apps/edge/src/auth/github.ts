@@ -33,7 +33,7 @@ export const githubAuthUrl = (env: TGitHubClient, appOrigin: string, state: stri
 };
 
 // GitHub's API refuses requests without a User-Agent.
-const API_HEADERS = { accept: "application/vnd.github+json", "user-agent": "Qwertyqas" };
+const API_HEADERS = { accept: "application/vnd.github+json", "user-agent": "Friday" };
 
 /** Swaps the one-time code for an access token. */
 export const exchangeGitHubCode = async (env: TGitHubClient, appOrigin: string, code: string, fetcher = fetch) => {

@@ -26,8 +26,7 @@ const InstanceAIPage = observer(function InstanceAIPage(_props: Route.ComponentP
     <PageWrapper
       header={{
         title: "AI features for all your workspaces",
-        description:
-          "Configure your AI API credentials so Qwertyqas AI features are turned on for all your workspaces.",
+        description: "Configure your AI API credentials so Friday AI features are turned on for all your workspaces.",
       }}
     >
       {formattedConfig ? (

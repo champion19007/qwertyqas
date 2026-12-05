@@ -48,7 +48,7 @@ export const createMailer = (
         const response = await fetcher(GMAIL_SEND_URL, {
           method: "POST",
           headers: { authorization: `Bearer ${access.accessToken}`, "content-type": "application/json" },
-          body: JSON.stringify({ raw: rawEmail(`Qwertyqas <${access.email}>`, mail.to, mail.subject, mail.text) }),
+          body: JSON.stringify({ raw: rawEmail(`Friday <${access.email}>`, mail.to, mail.subject, mail.text) }),
         });
         if (!response.ok) throw new MailDeliveryError(`gmail responded ${response.status}`);
       };

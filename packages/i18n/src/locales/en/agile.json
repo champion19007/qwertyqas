@@ -385,7 +385,7 @@
       "add_role": "Add role",
       "export_pack": "Export planning pack",
       "save_template": "Save project template",
-      "import_file": "Taiga JSON export or Qwertyqas planning pack",
+      "import_file": "Taiga JSON export or Friday planning pack",
       "import_limits": "Up to 10 MB and 5,000 work items. Import adds data to this project.",
       "import_apply": "Import into this project",
       "retry": "Retry",

@@ -101,6 +101,6 @@ export const showDesktopNotifications = async (context: TEdgeContext, slug: stri
   }
   if (fresh.length > MAX_SHOWN) {
     // oxlint-disable-next-line no-new
-    new Notification("Qwertyqas", { body: `And ${fresh.length - MAX_SHOWN} more in your inbox`, tag: `more-${slug}` });
+    new Notification("Friday", { body: `And ${fresh.length - MAX_SHOWN} more in your inbox`, tag: `more-${slug}` });
   }
 };

@@ -49,7 +49,7 @@ export const sendAlert = async (
     });
   await mailer({
     to: env.ALERT_EMAIL_TO,
-    subject: `[Qwertyqas] ${subject}`,
+    subject: `[Friday] ${subject}`,
     text: `${text}\n\nWhat to do: docs/operations.md, "Alerts".`,
   });
   // Marked only after sending, so a failed send is retried by the next check.

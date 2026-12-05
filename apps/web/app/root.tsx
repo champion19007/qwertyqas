@@ -35,7 +35,7 @@ import "@fontsource/material-symbols-rounded";
 // oxlint-disable-next-line import/no-unassigned-import -- side-effect font/style registration
 import "@fontsource/ibm-plex-mono";
 
-const APP_TITLE = "Qwertyqas | Simple, extensible, open-source project management tool.";
+const APP_TITLE = "Friday · Project management that stays out of your way";
 
 export const links: LinksFunction = () => [
   { rel: "icon", type: "image/svg+xml", href: brandIcon },
@@ -84,7 +84,7 @@ export function Layout({ children }: { children: ReactNode }) {
         <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1220" />
         <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
         {/* Meta info for PWA */}
-        <meta name="application-name" content="Qwertyqas" />
+        <meta name="application-name" content="Friday" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <meta name="apple-mobile-web-app-title" content={SITE_NAME} />
@@ -126,7 +126,7 @@ export const meta: Route.MetaFunction = () => [
   },
   { property: "og:url", content: process.env.VITE_WEB_BASE_URL || "/" },
   { property: "og:image", content: brandIcon },
-  { property: "og:image:alt", content: "Qwertyqas - Modern project management" },
+  { property: "og:image:alt", content: "Friday - Modern project management" },
   {
     name: "keywords",
     content:
@@ -134,7 +134,7 @@ export const meta: Route.MetaFunction = () => [
   },
   { name: "twitter:card", content: "summary_large_image" },
   { name: "twitter:image", content: brandIcon },
-  { name: "twitter:image:alt", content: "Qwertyqas - Modern project management" },
+  { name: "twitter:image:alt", content: "Friday - Modern project management" },
 ];
 
 /** A soft cross-fade of the page when the route changes. Opacity only: a transform on <main> would

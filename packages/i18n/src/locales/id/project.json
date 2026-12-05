@@ -195,8 +195,8 @@
         "primary_button": {
           "text": "Buat item kerja pertama Anda",
           "comic": {
-            "title": "Item kerja adalah blok bangunan di Qwertyqas.",
-            "description": "Mendesain ulang UI Qwertyqas, Mengganti merek perusahaan, atau Meluncurkan sistem injeksi bahan bakar baru adalah contoh item kerja yang kemungkinan besar memiliki sub-item kerja."
+            "title": "Item kerja adalah blok bangunan di Friday.",
+            "description": "Mendesain ulang UI Friday, Mengganti merek perusahaan, atau Meluncurkan sistem injeksi bahan bakar baru adalah contoh item kerja yang kemungkinan besar memiliki sub-item kerja."
           }
         }
       },
@@ -271,8 +271,8 @@
   "project_page": {
     "empty_state": {
       "general": {
-        "title": "Tulis catatan, dokumen, atau seluruh basis pengetahuan. Dapatkan Galileo, asisten AI Qwertyqas, untuk membantu Anda memulai",
-        "description": "Halaman adalah ruang pemikiran di Qwertyqas. Catat notul rapat, format dengan mudah, sertakan item kerja, tata letak menggunakan perpustakaan komponen, dan simpan semua di dalam konteks proyek Anda. Untuk menyelesaikan dokumen dengan cepat, panggil Galileo, AI Qwertyqas, dengan pintasan atau dengan mengklik tombol.",
+        "title": "Tulis catatan, dokumen, atau seluruh basis pengetahuan. Dapatkan Galileo, asisten AI Friday, untuk membantu Anda memulai",
+        "description": "Halaman adalah ruang pemikiran di Friday. Catat notul rapat, format dengan mudah, sertakan item kerja, tata letak menggunakan perpustakaan komponen, dan simpan semua di dalam konteks proyek Anda. Untuk menyelesaikan dokumen dengan cepat, panggil Galileo, AI Friday, dengan pintasan atau dengan mengklik tombol.",
         "primary_button": {
           "text": "Buat halaman pertama Anda"
         }

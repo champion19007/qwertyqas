@@ -323,7 +323,7 @@ export type TAiAgentResponse =
 export interface IEdgeApi {
   me(): Promise<TEdgeUser>;
   workspaces(): Promise<TEdgeWorkspace[]>;
-  createWorkspace(slug: string, name: string): Promise<TEdgeWorkspace>;
+  createWorkspace(slug: string, name: string, mode?: string): Promise<TEdgeWorkspace>;
   members(slug: string): Promise<TEdgeMember[]>;
   /** Adds someone who already has an account. Email invitations come with phase 6. */
   addMember(slug: string, email: string, role: number): Promise<TEdgeMember>;
@@ -503,8 +503,8 @@ export const createEdgeApi = (): IEdgeApi => {
         request<{ workspaces: TEdgeWorkspace[] }>("/api/workspaces").then((data) => data.workspaces),
         () => (workspaces = undefined)
       )),
-    createWorkspace: async (slug, name) => {
-      const data = await request<{ workspace: TEdgeWorkspace }>("/api/workspaces", { body: { slug, name } });
+    createWorkspace: async (slug, name, mode) => {
+      const data = await request<{ workspace: TEdgeWorkspace }>("/api/workspaces", { body: { slug, name, mode } });
       workspaces = undefined;
       return data.workspace;
     },

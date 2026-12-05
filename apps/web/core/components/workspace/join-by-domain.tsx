@@ -40,7 +40,7 @@ export function JoinByDomain() {
   if (!data || data.workspaces.length === 0) return null;
   return (
     <div className="flex w-full max-w-md flex-col gap-3 rounded-md border border-subtle p-4">
-      <h4 className="text-14 font-medium">Your company is on Qwertyqas</h4>
+      <h4 className="text-14 font-medium">Your company is on Friday</h4>
       {!data.emailProved && (
         <p className="text-12 text-secondary">
           To join, sign out and sign in again with an email link (or Google). That proves the address is yours.

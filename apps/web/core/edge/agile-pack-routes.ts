@@ -349,7 +349,7 @@ const readPack = async (raw: unknown): Promise<TPack> => {
   }
   if (source.format !== FORMAT) {
     fail(
-      "Unsupported archive format. Use a Taiga or Trello JSON export, a Jira, Asana or Pivotal CSV export, or a Qwertyqas planning pack."
+      "Unsupported archive format. Use a Taiga or Trello JSON export, a Jira, Asana or Pivotal CSV export, or a Friday planning pack."
     );
   }
   const states = rowsOf(source, "states", 200).map((row) => {

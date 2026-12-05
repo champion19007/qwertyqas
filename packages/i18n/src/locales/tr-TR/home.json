@@ -5,7 +5,7 @@
       "not_right_now": "Şimdi değil",
       "create_project": {
         "title": "Proje oluştur",
-        "description": "Çoğu şey Qwertyqas'de bir projeyle başlar.",
+        "description": "Çoğu şey Friday'de bir projeyle başlar.",
         "cta": "Başla"
       },
       "invite_team": {
@@ -19,7 +19,7 @@
         "cta": "Yapılandır"
       },
       "personalize_account": {
-        "title": "Qwertyqas'yi kendinize özelleştirin.",
+        "title": "Friday'yi kendinize özelleştirin.",
         "description": "Resminizi, renklerinizi ve daha fazlasını seçin.",
         "cta": "Kişiselleştir"
       },
@@ -53,7 +53,7 @@
       }
     },
     "new_at_plane": {
-      "title": "Qwertyqas'de Yenilikler"
+      "title": "Friday'de Yenilikler"
     },
     "quick_tutorial": {
       "title": "Hızlı eğitim"

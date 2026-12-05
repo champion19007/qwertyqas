@@ -384,7 +384,7 @@
       "add_role": "Rolle hinzufügen",
       "export_pack": "Planungspaket exportieren",
       "save_template": "Projektvorlage speichern",
-      "import_file": "Taiga-JSON-Export oder Qwertyqas-Planungspaket",
+      "import_file": "Taiga-JSON-Export oder Friday-Planungspaket",
       "import_limits": "Bis zu 10 MB und 5.000 Arbeitselemente. Der Import fügt diesem Projekt Daten hinzu.",
       "import_apply": "In dieses Projekt importieren",
       "retry": "Erneut versuchen",

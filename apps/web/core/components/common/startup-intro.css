@@ -1,5 +1,9 @@
-/* Startup intro (startup-intro.tsx). Full: about 12 s, first visit on a device and after signing
-   out. Short: under 1 s on every other load. All timing lives here; nothing loops. */
+/* Startup intro (startup-intro.tsx). Full: about 6 s, first visit on a device and after signing
+   out. Short: under 1 s on every other load. All timing lives here; nothing loops, nothing skips.
+
+   Full timeline: the tile outline draws (0.3 s), a dot travels the road and lays it down (1.8 s),
+   the finish dot lands with a ripple (2.9 s), light sweeps the tile (3.1 s), the name arrives a
+   letter at a time (3.2 s), the tagline (4.1 s), then the screen opens into the app (5 s). */
 
 .qq-intro {
   position: fixed;
@@ -7,24 +11,17 @@
   z-index: 9999;
   display: grid;
   place-items: center;
-  background: #050505;
+  background: radial-gradient(circle at 50% 42%, #101a33 0%, #050814 55%, #03050b 100%);
   color: #f5f5f4;
-  cursor: pointer;
   animation: qq-intro-out var(--qq-out-duration) cubic-bezier(0.32, 0.72, 0, 1) var(--qq-out-at) forwards;
 }
-
 .qq-intro[data-variant="full"] {
-  --qq-out-at: 1.15s;
-  --qq-out-duration: 0.3s;
+  --qq-out-at: 5s;
+  --qq-out-duration: 0.9s;
 }
 .qq-intro[data-variant="short"] {
-  --qq-out-at: 0.25s;
-  --qq-out-duration: 0.25s;
-}
-/* Skipped: leave now, quickly, whatever point the timeline reached. */
-.qq-intro[data-skipped] {
-  pointer-events: none;
-  animation: qq-intro-out 0.25s cubic-bezier(0.32, 0.72, 0, 1) forwards;
+  --qq-out-at: 0.3s;
+  --qq-out-duration: 0.35s;
 }
 
 .qq-intro__stage {
@@ -32,6 +29,9 @@
   flex-direction: column;
   align-items: center;
   gap: 2rem;
+}
+[data-variant="full"] .qq-intro__stage {
+  animation: qq-open 0.9s cubic-bezier(0.65, 0, 0.35, 1) 5s forwards;
 }
 
 /* ---------- the mark ---------- */
@@ -49,84 +49,101 @@
   overflow: visible;
 }
 .qq-intro__tile {
-  fill: var(--brand-default, #0f766e);
+  fill: #0b1220;
   fill-opacity: 0;
   stroke: #f5f5f4;
   stroke-width: 1.2;
   stroke-dasharray: 240;
   stroke-dashoffset: 240;
 }
-.qq-intro__ring,
-.qq-intro__handle {
+/* The "road to done" mark: start dot, road, finish dot (public/qwertyqas-icon.svg). */
+.qq-intro__road {
   fill: none;
-  stroke: #fff;
+  stroke: #4f7cff;
   stroke-width: 6;
   stroke-linecap: round;
+  /* The gap is longer than the road and starts past it, so the round caps stay hidden until it draws. */
+  stroke-dasharray: 100 120;
+  stroke-dashoffset: 110;
 }
-.qq-intro__ring {
-  stroke-dasharray: 107;
-  stroke-dashoffset: 107;
+.qq-intro__start,
+.qq-intro__end,
+.qq-intro__pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0);
 }
-.qq-intro__handle {
-  stroke-dasharray: 20;
-  stroke-dashoffset: 20;
+.qq-intro__start {
+  fill: #8fb0ff;
+}
+.qq-intro__end {
+  fill: #fff;
+}
+.qq-intro__pulse {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.5;
+}
+/* The dot that travels the road; the road is drawn behind it on the same curve and timing. */
+.qq-intro__traveler {
+  fill: #fff;
+  offset-distance: 0%;
+  offset-rotate: 0deg;
+  opacity: 0;
 }
 
 [data-variant="full"] .qq-intro__tile {
   animation:
-    qq-draw 0.55s cubic-bezier(0.65, 0, 0.35, 1) 0.05s forwards,
-    qq-fill 0.3s ease-out 0.45s forwards;
+    qq-draw 1.3s cubic-bezier(0.65, 0, 0.35, 1) 0.3s forwards,
+    qq-fill 0.6s ease-out 1.4s forwards;
 }
-[data-variant="full"] .qq-intro__ring {
-  animation: qq-draw 0.45s cubic-bezier(0.65, 0, 0.35, 1) 0.2s forwards;
+[data-variant="full"] .qq-intro__start {
+  animation: qq-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 1.55s forwards;
 }
-[data-variant="full"] .qq-intro__handle {
-  animation: qq-draw 0.25s cubic-bezier(0.65, 0, 0.35, 1) 0.45s forwards;
+[data-variant="full"] .qq-intro__road {
+  animation: qq-draw 1.1s cubic-bezier(0.65, 0, 0.35, 1) 1.8s forwards;
+}
+[data-variant="full"] .qq-intro__traveler {
+  animation: qq-travel 1.1s cubic-bezier(0.65, 0, 0.35, 1) 1.8s forwards;
+}
+[data-variant="full"] .qq-intro__end {
+  animation: qq-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 2.85s forwards;
+}
+[data-variant="full"] .qq-intro__pulse {
+  animation: qq-ripple 0.9s ease-out 2.9s forwards;
 }
 
 /* One pass of light across the finished mark. */
 .qq-intro__sweep {
   position: absolute;
   inset: 0;
-  background: linear-gradient(100deg, transparent 35%, rgb(255 255 255 / 0.4) 50%, transparent 65%);
+  background: linear-gradient(100deg, transparent 35%, rgb(255 255 255 / 0.35) 50%, transparent 65%);
   transform: translateX(-120%);
 }
 [data-variant="full"] .qq-intro__sweep {
-  animation: qq-sweep 0.5s cubic-bezier(0.45, 0, 0.2, 1) 0.6s forwards;
+  animation: qq-sweep 0.9s cubic-bezier(0.45, 0, 0.2, 1) 3.1s forwards;
 }
 
-/* ---------- the name ---------- */
+/* ---------- the name, a letter at a time ---------- */
 
 .qq-intro__name {
+  display: flex;
   font-size: 1.75rem;
   font-weight: 600;
   letter-spacing: 0.32em;
   text-transform: uppercase;
   padding-left: 0.32em; /* the tracking after the last letter, so the word sits centred */
+}
+.qq-intro__name span {
   opacity: 0;
+  animation: qq-letter 0.6s cubic-bezier(0.22, 1, 0.36, 1) calc(3.2s + var(--i) * 0.08s) forwards;
 }
 .qq-intro__tagline {
   margin-top: -1.25rem;
   font-size: 0.875rem;
-  color: #a8a29e;
+  color: #94a3b8;
   opacity: 0;
-}
-[data-variant="full"] .qq-intro__name {
-  animation: qq-name 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.25s forwards;
-}
-[data-variant="full"] .qq-intro__tagline {
-  animation: qq-fade 0.35s ease-out 0.4s forwards;
-}
-
-.qq-intro__skip {
-  position: absolute;
-  bottom: 2.5rem;
-  font-size: 0.75rem;
-  color: #78716c;
-  opacity: 0;
-}
-[data-variant="full"] .qq-intro__skip {
-  animation: qq-fade 0.35s ease-out 0.2s forwards;
+  animation: qq-fade 0.6s ease-out 4.1s forwards;
 }
 
 /* ---------- short version: the finished mark eases in, then the screen lifts ---------- */
@@ -135,9 +152,12 @@
   fill-opacity: 1;
   stroke: none;
 }
-[data-variant="short"] .qq-intro__ring,
-[data-variant="short"] .qq-intro__handle {
+[data-variant="short"] .qq-intro__road {
   stroke-dashoffset: 0;
+}
+[data-variant="short"] .qq-intro__start,
+[data-variant="short"] .qq-intro__end {
+  transform: none;
 }
 [data-variant="short"] .qq-intro__mark {
   animation: qq-settle 0.5s cubic-bezier(0.32, 0.72, 0, 1) both;
@@ -153,7 +173,35 @@
 @keyframes qq-fill {
   to {
     fill-opacity: 1;
-    stroke-opacity: 0;
+    stroke-opacity: 0.15;
+  }
+}
+@keyframes qq-pop {
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes qq-travel {
+  0% {
+    opacity: 1;
+    offset-distance: 0%;
+  }
+  95% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    offset-distance: 100%;
+  }
+}
+@keyframes qq-ripple {
+  from {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(3);
+    opacity: 0;
   }
 }
 @keyframes qq-sweep {
@@ -161,15 +209,15 @@
     transform: translateX(120%);
   }
 }
-@keyframes qq-name {
+@keyframes qq-letter {
   from {
     opacity: 0;
-    letter-spacing: 0.7em;
-    filter: blur(8px);
+    transform: translateY(0.4em);
+    filter: blur(6px);
   }
   to {
     opacity: 1;
-    letter-spacing: 0.32em;
+    transform: none;
     filter: blur(0);
   }
 }
@@ -182,6 +230,12 @@
   from {
     opacity: 0;
     transform: scale(0.92);
+  }
+}
+/* The finished mark and name grow a little as the screen fades, as if the app opens out of them. */
+@keyframes qq-open {
+  to {
+    transform: scale(1.08);
   }
 }
 @keyframes qq-intro-out {
@@ -212,6 +266,7 @@
     qq-zoom 0.8s cubic-bezier(0.65, 0, 0.35, 1) 2.6s forwards;
 }
 .qq-reveal .qq-intro__name {
+  opacity: 0;
   letter-spacing: 0.04em;
   padding-left: 0;
   text-transform: none;
@@ -237,5 +292,29 @@
   to {
     transform: scale(14);
     opacity: 0;
+  }
+}
+
+/* ---------- everyday loader (logo-spinner.tsx): the road draws, then clears, on a loop ---------- */
+
+.qq-road-spin {
+  fill: none;
+  stroke: #4f7cff;
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  animation: qq-road-loop 1.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+@keyframes qq-road-loop {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qq-road-spin {
+    animation: none;
   }
 }

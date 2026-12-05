@@ -3,7 +3,7 @@
 // Copyright (c) 2026-present Qwertyqas contributors
 
 import * as readline from "node:readline";
-import { QwertyqasMcpClient } from "./client";
+import { FridayMcpClient } from "./client";
 
 const baseUrl = process.env.QWERTYQAS_URL || process.env.PLANE_URL || "http://127.0.0.1:8787";
 const apiToken = process.env.QWERTYQAS_API_TOKEN || process.env.PLANE_API_KEY || "";
@@ -16,7 +16,7 @@ if (!apiToken) {
   process.exit(1);
 }
 
-const client = new QwertyqasMcpClient({ baseUrl, apiToken });
+const client = new FridayMcpClient({ baseUrl, apiToken });
 
 const rl = readline.createInterface({
   input: process.stdin,

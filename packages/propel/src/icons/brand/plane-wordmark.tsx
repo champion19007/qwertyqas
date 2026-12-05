@@ -21,11 +21,11 @@ export function PlaneWordmark({
       xmlns="http://www.w3.org/2000/svg"
       className={className}
       role="img"
-      aria-label="Qwertyqas"
+      aria-label="Friday"
       {...props}
     >
       <text x="2" y="39" fontFamily="Inter, Arial, sans-serif" fontSize="42" fontWeight="600" letterSpacing="-1.5">
-        Qwertyqas
+        Friday
       </text>
     </svg>
   );

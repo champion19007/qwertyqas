@@ -1,7 +1,7 @@
 {
   "workspace_creation": {
     "heading": "Buat ruang kerja Anda",
-    "subheading": "Untuk mulai menggunakan Qwertyqas, Anda perlu membuat atau bergabung dengan ruang kerja.",
+    "subheading": "Untuk mulai menggunakan Friday, Anda perlu membuat atau bergabung dengan ruang kerja.",
     "form": {
       "name": {
         "label": "Nama ruang kerja Anda",
@@ -54,11 +54,11 @@
     "empty_state": {
       "general": {
         "title": "Ikhtisar proyek, aktivitas, dan metrik Anda",
-        "description": "Selamat datang di Qwertyqas, kami sangat senang memiliki Anda di sini. Buat proyek pertama Anda dan lacak item kerja Anda, dan halaman ini akan berubah menjadi ruang yang membantu Anda berkembang. Admin juga akan melihat item yang membantu tim mereka berkembang.",
+        "description": "Selamat datang di Friday, kami sangat senang memiliki Anda di sini. Buat proyek pertama Anda dan lacak item kerja Anda, dan halaman ini akan berubah menjadi ruang yang membantu Anda berkembang. Admin juga akan melihat item yang membantu tim mereka berkembang.",
         "primary_button": {
           "text": "Bangun proyek pertama Anda",
           "comic": {
-            "title": "Segalanya dimulai dengan proyek di Qwertyqas",
+            "title": "Segalanya dimulai dengan proyek di Friday",
             "description": "Sebuah proyek bisa menjadi roadmap produk, kampanye pemasaran, atau meluncurkan mobil baru."
           }
         }
@@ -200,7 +200,7 @@
         "primary_button": {
           "text": "Mulai proyek pertama Anda",
           "comic": {
-            "title": "Segalanya dimulai dengan proyek di Qwertyqas",
+            "title": "Segalanya dimulai dengan proyek di Friday",
             "description": "Sebuah proyek bisa menjadi roadmap produk, kampanye pemasaran, atau meluncurkan mobil baru."
           }
         }
@@ -211,7 +211,7 @@
         "primary_button": {
           "text": "Mulai proyek pertama Anda",
           "comic": {
-            "title": "Segalanya dimulai dengan proyek di Qwertyqas",
+            "title": "Segalanya dimulai dengan proyek di Friday",
             "description": "Sebuah proyek bisa menjadi roadmap produk, kampanye pemasaran, atau meluncurkan mobil baru."
           }
         }
@@ -289,8 +289,8 @@
   "workspace_pages": {
     "empty_state": {
       "general": {
-        "title": "Tulis catatan, dokumen, atau basis pengetahuan lengkap. Dapatkan Galileo, asisten AI Qwertyqas, untuk membantu Anda memulai",
-        "description": "Halaman adalah ruang pemikiran di Qwertyqas. Catat catatan rapat, format dengan mudah, sematkan item kerja, tata menggunakan perpustakaan komponen, dan simpan semuanya dalam konteks proyek Anda. Untuk mempersingkat pekerjaan dokumen apa pun, panggil Galileo, AI Qwertyqas, dengan pintasan atau klik tombol.",
+        "title": "Tulis catatan, dokumen, atau basis pengetahuan lengkap. Dapatkan Galileo, asisten AI Friday, untuk membantu Anda memulai",
+        "description": "Halaman adalah ruang pemikiran di Friday. Catat catatan rapat, format dengan mudah, sematkan item kerja, tata menggunakan perpustakaan komponen, dan simpan semuanya dalam konteks proyek Anda. Untuk mempersingkat pekerjaan dokumen apa pun, panggil Galileo, AI Friday, dengan pintasan atau klik tombol.",
         "primary_button": {
           "text": "Buat halaman pertama Anda"
         }

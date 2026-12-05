@@ -5,7 +5,7 @@
       "not_right_now": "Non ora",
       "create_project": {
         "title": "Crea un progetto",
-        "description": "La maggior parte delle cose inizia con un progetto in Qwertyqas.",
+        "description": "La maggior parte delle cose inizia con un progetto in Friday.",
         "cta": "Inizia"
       },
       "invite_team": {
@@ -19,7 +19,7 @@
         "cta": "Configura questo spazio"
       },
       "personalize_account": {
-        "title": "Rendi Qwertyqas tuo.",
+        "title": "Rendi Friday tuo.",
         "description": "Scegli la tua immagine, i colori e altro.",
         "cta": "Personalizza ora"
       },
@@ -53,7 +53,7 @@
       }
     },
     "new_at_plane": {
-      "title": "Novità su Qwertyqas"
+      "title": "Novità su Friday"
     },
     "quick_tutorial": {
       "title": "Tutorial rapido"

@@ -96,7 +96,7 @@ const page = (title: string, header: string, main: string, mainClass = "") => `<
 <body>
 <header>${header}</header>
 <main class="${mainClass}">${main}</main>
-<footer>Shared from Qwertyqas · <a href="/spaces/discover">Discover public projects</a></footer>
+<footer>Shared from Friday · <a href="/spaces/discover">Discover public projects</a></footer>
 </body>
 </html>`;
 

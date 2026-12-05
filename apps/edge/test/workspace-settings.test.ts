@@ -56,6 +56,27 @@ describe("renaming a workspace", () => {
     expect(await modeOf(p.member.token)).toBe("enterprise");
   });
 
+  it("takes the mode chosen when a workspace is created, and refuses an unknown one", async () => {
+    const owner = await signup("mode-owner");
+    const slug = `mode-${uuid().slice(0, 8)}`;
+    const created = await callJson<{ workspace: { mode: string } }>("/api/workspaces", {
+      token: owner.token,
+      body: { slug, name: "Simple team", mode: "startup" },
+    });
+    expect(created.status).toBe(201);
+    expect(created.body.workspace.mode).toBe("startup");
+    const listed = await callJson<{ workspaces: { slug: string; mode: string }[] }>("/api/workspaces", {
+      token: owner.token,
+    });
+    expect(listed.body.workspaces.find((w) => w.slug === slug)?.mode).toBe("startup");
+    expect(
+      await callJson("/api/workspaces", {
+        token: owner.token,
+        body: { slug: `mode-${uuid().slice(0, 8)}`, name: "Bad", mode: "huge" },
+      })
+    ).toMatchObject({ status: 400, body: { error: "invalid_mode" } });
+  });
+
   it("counts each workspace's members in the list (the switcher shows it)", async () => {
     const p = await setupProject();
     const members = await callJson<{ members: unknown[] }>(`/api/workspaces/${p.workspace.slug}/members`, {

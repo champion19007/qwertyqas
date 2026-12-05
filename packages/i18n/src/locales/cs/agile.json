@@ -384,7 +384,7 @@
       "add_role": "Přidat roli",
       "export_pack": "Exportovat plánovací balíček",
       "save_template": "Uložit šablonu projektu",
-      "import_file": "Export JSON z Taigy nebo plánovací balíček Qwertyqas",
+      "import_file": "Export JSON z Taigy nebo plánovací balíček Friday",
       "import_limits": "Až 10 MB a 5 000 pracovních položek. Import přidá data do tohoto projektu.",
       "import_apply": "Importovat do tohoto projektu",
       "retry": "Zkusit znovu",

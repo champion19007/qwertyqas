@@ -45,7 +45,7 @@ export const coreSidebarMenuLinks: Record<TCoreSidebarMenuKey, TSidebarMenuItem>
   },
   image: {
     Icon: Image,
-    name: "Images in Qwertyqas",
+    name: "Images in Friday",
     description: "Allow third-party image libraries.",
     href: `/image/`,
   },

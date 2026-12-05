@@ -8,7 +8,7 @@ export function MaintenanceMessage() {
   return (
     <>
       <div className="flex flex-col gap-2.5">
-        <h1 className="text-left text-18 font-semibold text-primary">Qwertyqas can&apos;t connect to its server</h1>
+        <h1 className="text-left text-18 font-semibold text-primary">Friday can&apos;t connect to its server</h1>
         <span className="text-left text-14 font-medium text-secondary">
           The server may be starting or temporarily unavailable. Wait a moment, then retry the connection.
         </span>

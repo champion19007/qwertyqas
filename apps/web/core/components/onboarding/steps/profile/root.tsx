@@ -146,7 +146,7 @@ export const ProfileSetupStep = observer(function ProfileSetupStep({ handleStepC
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-10">
       {/* Header */}
-      <CommonOnboardingHeader title="Create your profile." description="This is how you will appear in Qwertyqas." />
+      <CommonOnboardingHeader title="Create your profile." description="This is how you will appear in Friday." />
 
       {/* Profile Picture Section */}
       <Controller

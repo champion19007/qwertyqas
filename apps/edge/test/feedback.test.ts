@@ -33,7 +33,7 @@ describe("feedback", () => {
     });
     expect(sent.status).toBe(201);
     const mail = await authStub(env).capturedMail(admin.email);
-    expect(mail.at(-1)).toMatchObject({ subject: `Qwertyqas feedback (bug) from ${member.email}` });
+    expect(mail.at(-1)).toMatchObject({ subject: `Friday feedback (bug) from ${member.email}` });
     expect(mail.at(-1)!.body).toContain("The board will not load");
 
     expect((await call("/api/admin/feedback", { token: member.token })).status).toBe(403);
@@ -67,7 +67,7 @@ describe("operator alerts", () => {
       now: () => new Date(Date.UTC(2032, 5, 1)),
     });
     expect(result).toBe("sent");
-    expect((await authStub(env).capturedMail(recipient)).at(-1)).toMatchObject({ subject: "[Qwertyqas] Disk" });
+    expect((await authStub(env).capturedMail(recipient)).at(-1)).toMatchObject({ subject: "[Friday] Disk" });
   });
 });
 

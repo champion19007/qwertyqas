@@ -3078,7 +3078,7 @@ export class WorkspaceDO extends DurableObject<Env> {
         method: "POST",
         headers: {
           "content-type": "application/json",
-          "user-agent": "Qwertyqas-Webhook/1",
+          "user-agent": "Friday-Webhook/1",
           "x-plane-signature": await signWebhook(secret, body),
         },
         body,

@@ -10,7 +10,7 @@ test("the preview serves root and deep links without crashing", async () => {
   responses.forEach((response, index) => {
     assert.equal(response.status, 200, paths[index]);
     assert.match(response.headers.get("content-type"), /text\/html/);
-    assert.match(bodies[index], /Loading Qwertyqas/);
+    assert.match(bodies[index], /Loading Friday/);
   });
 });
 

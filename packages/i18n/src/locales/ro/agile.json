@@ -384,7 +384,7 @@
       "add_role": "Adaugă rol",
       "export_pack": "Exportă pachetul de planificare",
       "save_template": "Salvează șablonul de proiect",
-      "import_file": "Export JSON Taiga sau pachet de planificare Qwertyqas",
+      "import_file": "Export JSON Taiga sau pachet de planificare Friday",
       "import_limits": "Până la 10 MB și 5.000 de activități. Importul adaugă date în acest proiect.",
       "import_apply": "Importă în acest proiect",
       "retry": "Reîncearcă",

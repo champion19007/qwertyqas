@@ -384,7 +384,7 @@
       "add_role": "添加角色",
       "export_pack": "导出规划包",
       "save_template": "保存项目模板",
-      "import_file": "Taiga JSON 导出或 Qwertyqas 规划包",
+      "import_file": "Taiga JSON 导出或 Friday 规划包",
       "import_limits": "最大 10 MB，最多 5,000 个工作项。导入会向此项目添加数据。",
       "import_apply": "导入到此项目",
       "retry": "重试",

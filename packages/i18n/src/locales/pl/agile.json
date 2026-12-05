@@ -384,7 +384,7 @@
       "add_role": "Dodaj rolę",
       "export_pack": "Eksportuj pakiet planowania",
       "save_template": "Zapisz szablon projektu",
-      "import_file": "Eksport JSON z Taigi lub pakiet planowania Qwertyqas",
+      "import_file": "Eksport JSON z Taigi lub pakiet planowania Friday",
       "import_limits": "Do 10 MB i 5000 elementów pracy. Import dodaje dane do tego projektu.",
       "import_apply": "Importuj do tego projektu",
       "retry": "Ponów",

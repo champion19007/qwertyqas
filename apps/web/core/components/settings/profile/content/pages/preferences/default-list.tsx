@@ -27,7 +27,7 @@ const CHOICES: {
   },
   homeView: {
     title: "Default home view",
-    description: "Where a workspace opens when you start Qwertyqas.",
+    description: "Where a workspace opens when you start Friday.",
     options: { home: "Home", "your-work": "Your work", inbox: "Inbox" },
   },
   openItemsIn: {

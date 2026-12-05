@@ -225,7 +225,7 @@ export const handleMcpMessage = async (env: Env, user: TUser, request: TMcpReque
           capabilities: { tools: {} },
           serverInfo: { name: "qwertyqas-mcp", version: "1.1.0" },
           instructions:
-            "Qwertyqas project management. Start with list_workspaces, then list_projects. Projects and work items accept a UUID or a short form (project identifier such as 'WEB', work item number such as '42'). Every change runs with your own permissions.",
+            "Friday project management. Start with list_workspaces, then list_projects. Projects and work items accept a UUID or a short form (project identifier such as 'WEB', work item number such as '42'). Every change runs with your own permissions.",
         },
       };
     }

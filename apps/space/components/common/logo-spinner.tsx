@@ -10,7 +10,7 @@ export function LogoSpinner() {
         className="size-5 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none"
         aria-hidden="true"
       />
-      <span className="text-sm">Loading Qwertyqas…</span>
+      <span className="text-sm">Loading Friday…</span>
     </div>
   );
 }

@@ -384,7 +384,7 @@
       "add_role": "Adicionar função",
       "export_pack": "Exportar pacote de planejamento",
       "save_template": "Salvar modelo de projeto",
-      "import_file": "Exportação JSON do Taiga ou pacote de planejamento do Qwertyqas",
+      "import_file": "Exportação JSON do Taiga ou pacote de planejamento do Friday",
       "import_limits": "Até 10 MB e 5.000 itens de trabalho. A importação adiciona dados a este projeto.",
       "import_apply": "Importar neste projeto",
       "retry": "Tentar novamente",

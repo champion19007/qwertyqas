@@ -384,7 +384,7 @@
       "add_role": "ロールを追加",
       "export_pack": "計画パックをエクスポート",
       "save_template": "プロジェクトテンプレートを保存",
-      "import_file": "Taiga の JSON エクスポートまたは Qwertyqas の計画パック",
+      "import_file": "Taiga の JSON エクスポートまたは Friday の計画パック",
       "import_limits": "最大 10 MB、5,000 件の作業項目まで。インポートするとこのプロジェクトにデータが追加されます。",
       "import_apply": "このプロジェクトにインポート",
       "retry": "再試行",

@@ -661,8 +661,8 @@ export class AuthDO extends DurableObject<Env> {
     try {
       await this.mailer({
         to: input.email,
-        subject: "Your Qwertyqas sign-in link",
-        text: `Sign in to Qwertyqas:\n\n${link}\n\nThis link works once and expires in 15 minutes. If you did not ask for it, ignore this email.`,
+        subject: "Your Friday sign-in link",
+        text: `Sign in to Friday:\n\n${link}\n\nThis link works once and expires in 15 minutes. If you did not ask for it, ignore this email.`,
       });
     } catch (error) {
       if (error instanceof MailNotConfiguredError) return fail(503, "email_not_configured");
@@ -877,9 +877,9 @@ export class AuthDO extends DurableObject<Env> {
     try {
       await this.mailer({
         to: input.email,
-        subject: `${inviter} invited you to ${input.workspace.name} on Qwertyqas`,
+        subject: `${inviter} invited you to ${input.workspace.name} on Friday`,
         text:
-          `${inviter} invited you to join the workspace "${input.workspace.name}" on Qwertyqas.\n\n` +
+          `${inviter} invited you to join the workspace "${input.workspace.name}" on Friday.\n\n` +
           `Sign up at ${signUp} with this address, or choose "Continue with Google" there with it. ` +
           `You will be added to the workspace as soon as you are in.\n\nIf you were not expecting this, ignore this email.`,
       });
@@ -1203,7 +1203,7 @@ export class AuthDO extends DurableObject<Env> {
         // oxlint-disable-next-line no-await-in-loop -- a few admins, one email each
         await this.mailer({
           to: admin.email,
-          subject: `Qwertyqas feedback (${kind}) from ${user.email}`,
+          subject: `Friday feedback (${kind}) from ${user.email}`,
           text:
             `${user.display_name} (${user.email}) sent ${kind === "bug" ? "a bug report" : `a ${kind}`}` +
             `${workspaceSlug ? ` from workspace "${workspaceSlug}"` : ""}${page ? ` on ${page}` : ""}:\n\n` +
@@ -1675,7 +1675,7 @@ export class AuthDO extends DurableObject<Env> {
       try {
         await this.mailer({
           to: to.email,
-          subject: `${from} wants to make you the owner of ${workspace.name} on Qwertyqas`,
+          subject: `${from} wants to make you the owner of ${workspace.name} on Friday`,
           text:
             `${from} asked to hand the workspace "${workspace.name}" over to you.\n\n` +
             `To accept, open this link while signed in as ${to.email}:\n${link}\n\n` +

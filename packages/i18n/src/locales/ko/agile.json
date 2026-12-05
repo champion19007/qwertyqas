@@ -384,7 +384,7 @@
       "add_role": "역할 추가",
       "export_pack": "계획 팩 내보내기",
       "save_template": "프로젝트 템플릿 저장",
-      "import_file": "Taiga JSON 내보내기 또는 Qwertyqas 계획 팩",
+      "import_file": "Taiga JSON 내보내기 또는 Friday 계획 팩",
       "import_limits": "최대 10MB, 작업 항목 5,000개까지 가능합니다. 가져오기는 이 프로젝트에 데이터를 추가합니다.",
       "import_apply": "이 프로젝트로 가져오기",
       "retry": "다시 시도",

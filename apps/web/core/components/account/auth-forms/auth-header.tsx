@@ -24,15 +24,15 @@ type TAuthHeader = {
 const Titles = {
   [EAuthModes.SIGN_IN]: {
     [EAuthSteps.EMAIL]: {
-      header: "Log in to Qwertyqas",
+      header: "Log in to Friday",
       subHeader: "Welcome back. Pick up where your team left off.",
     },
     [EAuthSteps.PASSWORD]: {
-      header: "Log in to Qwertyqas",
+      header: "Log in to Friday",
       subHeader: "Welcome back. Pick up where your team left off.",
     },
     [EAuthSteps.UNIQUE_CODE]: {
-      header: "Log in to Qwertyqas",
+      header: "Log in to Friday",
       subHeader: "Welcome back. Pick up where your team left off.",
     },
   },

@@ -384,7 +384,7 @@
       "add_role": "Rol ekle",
       "export_pack": "Planlama paketini dışa aktar",
       "save_template": "Proje şablonunu kaydet",
-      "import_file": "Taiga JSON dışa aktarımı veya Qwertyqas planlama paketi",
+      "import_file": "Taiga JSON dışa aktarımı veya Friday planlama paketi",
       "import_limits": "En fazla 10 MB ve 5.000 iş öğesi. İçe aktarma bu projeye veri ekler.",
       "import_apply": "Bu projeye içe aktar",
       "retry": "Tekrar dene",

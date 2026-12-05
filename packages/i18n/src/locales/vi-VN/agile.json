@@ -384,7 +384,7 @@
       "add_role": "Thêm vai trò",
       "export_pack": "Xuất gói kế hoạch",
       "save_template": "Lưu mẫu dự án",
-      "import_file": "Bản xuất JSON của Taiga hoặc gói kế hoạch Qwertyqas",
+      "import_file": "Bản xuất JSON của Taiga hoặc gói kế hoạch Friday",
       "import_limits": "Tối đa 10 MB và 5.000 mục công việc. Việc nhập sẽ thêm dữ liệu vào dự án này.",
       "import_apply": "Nhập vào dự án này",
       "retry": "Thử lại",

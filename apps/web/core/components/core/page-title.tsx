@@ -20,7 +20,7 @@ export function PageHead(props: PageHeadTitleProps) {
 
   useEffect(() => {
     if (title) {
-      document.title = title ?? "Qwertyqas | Simple, extensible, open-source project management tool.";
+      document.title = title ?? "Friday · Project management that stays out of your way";
     }
   }, [title]);
 

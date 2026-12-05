@@ -205,7 +205,7 @@ describe("Sending app email through Gmail", () => {
     expect(requests[0]!.url).toBe("https://gmail.googleapis.com/gmail/v1/users/me/messages/send");
     expect(requests[0]!.auth).toBe("Bearer an-access-token");
     const decoded = atob(requests[0]!.raw.replaceAll("-", "+").replaceAll("_", "/"));
-    expect(decoded).toContain("From: Qwertyqas <sender@gmail.com>");
+    expect(decoded).toContain("From: Friday <sender@gmail.com>");
     expect(decoded).toContain("To: you@example.com");
 
     // No account connected: the mailer refuses rather than sending nowhere.

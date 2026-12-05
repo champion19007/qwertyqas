@@ -45,7 +45,7 @@ export async function createPracticeProject(deps: TDeps): Promise<string> {
   const project = await deps.createProject({
     name: PRACTICE_NAME,
     identifier,
-    description: "Sample work to learn Qwertyqas by doing. Delete this project from its settings when you are done.",
+    description: "Sample work to learn Friday by doing. Delete this project from its settings when you are done.",
     network: 2,
   });
 

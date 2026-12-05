@@ -5,32 +5,74 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { isHiddenInMode, workspaceModeOf } from "./workspace-mode";
+import {
+  SIDEBAR_AGILE_VIEWS,
+  isHiddenInMode,
+  isWorkspaceItemShown,
+  modeKind,
+  projectNavPlacement,
+  workspaceModeOf,
+} from "./workspace-mode";
 
-const ALL = ["work_items", "cycles", "modules", "views", "pages", "intake", "agile", "planning", "boards", "costs"];
+const ALL = [
+  "work_items",
+  "cycles",
+  "modules",
+  "views",
+  "pages",
+  "intake",
+  "agile",
+  "planning",
+  "boards",
+  "costs",
+  "status",
+  "ai_agent",
+];
+const placed = (mode: string, where: string) => ALL.filter((key) => projectNavPlacement(mode, key) === where);
 
 describe("workspace mode", () => {
-  it("treats a missing or unknown mode as Combined, which hides nothing", () => {
-    expect(workspaceModeOf(undefined)).toBe("combined");
+  it("reads the stored values as Simple or Agile; the old default behaves as Agile", () => {
+    expect(modeKind("startup")).toBe("simple");
+    expect(modeKind("enterprise")).toBe("agile");
+    expect(modeKind("combined")).toBe("agile");
+    expect(modeKind(undefined)).toBe("agile");
     expect(workspaceModeOf("huge")).toBe("combined");
-    for (const key of ALL) expect(isHiddenInMode(undefined, key, ALL)).toBe(false);
   });
 
-  it("shows each planning idea once in Startup and Enterprise", () => {
-    // Startup plans with Cycles; the Jira-style backlog, goals, boards and costs go.
-    expect(ALL.filter((key) => isHiddenInMode("startup", key, ALL))).toEqual(["agile", "planning", "boards", "costs"]);
-    // Enterprise plans with Agile planning's sprints instead of Cycles.
-    expect(ALL.filter((key) => isHiddenInMode("enterprise", key, ALL))).toEqual(["cycles"]);
+  it("shows only the essentials in Simple mode", () => {
+    expect(placed("startup", "main")).toEqual(["work_items", "pages", "intake", "ai_agent"]);
+    expect(placed("startup", "more")).toEqual([]);
+    expect(isHiddenInMode("startup", "cycles")).toBe(true);
+    expect(isHiddenInMode("startup", "costs")).toBe(true);
   });
 
-  it("never takes away a project's only sprint tool", () => {
-    // Agile planning switched off in this project: Enterprise keeps Cycles.
-    const noAgile = ALL.filter((key) => key !== "agile");
-    expect(isHiddenInMode("enterprise", "cycles", noAgile)).toBe(false);
-    // Cycles switched off: Startup keeps Agile planning.
-    const noCycles = ALL.filter((key) => key !== "cycles");
-    expect(isHiddenInMode("startup", "agile", noCycles)).toBe(false);
-    // Extras with no replacement inside the project still go in Startup.
-    expect(isHiddenInMode("startup", "boards", noCycles)).toBe(true);
+  it("adds sprints, epics, views and agile planning in Agile mode, with the extras under More", () => {
+    expect(placed("enterprise", "main")).toEqual([
+      "work_items",
+      "cycles",
+      "modules",
+      "views",
+      "pages",
+      "intake",
+      "agile",
+      "ai_agent",
+    ]);
+    expect(placed("enterprise", "more")).toEqual(["planning", "boards", "costs", "status"]);
+    expect(placed("enterprise", "hidden")).toEqual([]);
+  });
+
+  it("keeps items a mode does not know about", () => {
+    expect(projectNavPlacement("startup", "plugin_thing")).toBe("main");
+  });
+
+  it("lists only the agile views that repeat nothing else in the sidebar", () => {
+    expect([...SIDEBAR_AGILE_VIEWS]).toEqual(["backlog", "reports"]);
+  });
+
+  it("hides Initiatives and workspace Views in Simple mode only", () => {
+    expect(isWorkspaceItemShown("startup", "initiatives")).toBe(false);
+    expect(isWorkspaceItemShown("startup", "views")).toBe(false);
+    expect(isWorkspaceItemShown("startup", "home")).toBe(true);
+    expect(isWorkspaceItemShown("enterprise", "initiatives")).toBe(true);
   });
 });

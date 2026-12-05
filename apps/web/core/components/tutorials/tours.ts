@@ -41,7 +41,7 @@ export const TOURS: TTour[] = [
     offerPractice: true,
     steps: [
       {
-        title: "Welcome to Qwertyqas",
+        title: "Welcome to Friday",
         body: "A two-minute tour of where everything is. You can skip this tour, or skip all tutorials, at any step.",
       },
       {

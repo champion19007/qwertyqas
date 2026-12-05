@@ -8,7 +8,6 @@ import { useState } from "react";
 import { observer } from "mobx-react";
 import { Controller, useForm } from "react-hook-form";
 import { CircleCheck } from "lucide-react";
-// plane imports
 import { ORGANIZATION_SIZE, RESTRICTED_URLS } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import { Button } from "@plane/propel/button";
@@ -16,15 +15,15 @@ import { TOAST_TYPE, setToast } from "@plane/propel/toast";
 import type { IUser, IWorkspace } from "@plane/types";
 import { Spinner } from "@plane/ui";
 import { cn, validateWorkspaceName, validateSlug } from "@plane/utils";
-// hooks
 import { playWorkspaceReveal } from "@/components/common/workspace-reveal";
 import { useInstance } from "@/hooks/store/use-instance";
 import { useWorkspace } from "@/hooks/store/use-workspace";
 import { useUserProfile, useUserSettings } from "@/hooks/store/user";
-// services
 import { WorkspaceService } from "@/services/workspace.service";
 // local components
 import { CommonOnboardingHeader } from "../common";
+import { SprintQuestion } from "@/components/workspace/sprint-question";
+import { SIMPLE_MODE } from "@/lib/workspace-mode";
 
 type Props = {
   user: IUser | undefined;
@@ -41,12 +40,10 @@ export const WorkspaceCreateStep = observer(function WorkspaceCreateStep({
   handleCurrentViewChange,
   hasInvitations = false,
 }: Props) {
-  // states
   const [slugError, setSlugError] = useState(false);
   const [invalidSlug, setInvalidSlug] = useState(false);
   // plane hooks
   const { t } = useTranslation();
-  // store hooks
   const { config } = useInstance();
   const { updateUserProfile } = useUserProfile();
   const { fetchCurrentUserSettings } = useUserSettings();
@@ -290,6 +287,14 @@ export const WorkspaceCreateStep = observer(function WorkspaceCreateStep({
             )}
           </div>
         </div>
+        <Controller
+          name="mode"
+          control={control}
+          defaultValue={SIMPLE_MODE}
+          render={({ field: { value, onChange } }) => (
+            <SprintQuestion value={value ?? SIMPLE_MODE} onChange={onChange} />
+          )}
+        />
       </div>
       <div className="flex flex-col gap-4">
         <Button variant="primary" type="submit" size="xl" className="w-full" disabled={isButtonDisabled}>

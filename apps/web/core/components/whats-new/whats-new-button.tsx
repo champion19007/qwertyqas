@@ -69,7 +69,7 @@ export function WhatsNewButton() {
         <div className="absolute top-9 right-0 z-30 flex max-h-[70vh] w-96 flex-col overflow-hidden rounded-lg border border-subtle bg-surface-1 text-left shadow-raised-200">
           <div className="border-b border-subtle px-4 py-3">
             <p className="text-14 font-bold text-primary">What&apos;s new</p>
-            <p className="text-12 text-secondary">Updates to Qwertyqas, newest first.</p>
+            <p className="text-12 text-secondary">Updates to Friday, newest first.</p>
           </div>
           <ol className="flex flex-col gap-4 overflow-y-auto px-4 py-3">
             {CHANGELOG.map((release) => (
