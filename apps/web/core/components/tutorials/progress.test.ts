@@ -2,7 +2,7 @@
 // Copyright (c) 2026-present Qwertyqas contributors
 
 import { describe, expect, it } from "vitest";
-import { markTourDone, readProgress, restartTours, shouldAutoStart, skipAllTours } from "./progress";
+import { answerExperience, markTourDone, readProgress, restartTours, shouldAutoStart, skipAllTours } from "./progress";
 
 const memory = () => {
   const data = new Map<string, string>();
@@ -15,6 +15,10 @@ const memory = () => {
 describe("tutorial progress", () => {
   it("starts each tour once, stops all after skip-all, and starts over after a restart", () => {
     const storage = memory();
+    // Nothing starts before the experience question is answered.
+    expect(shouldAutoStart(readProgress("u1", storage), "welcome")).toBe(false);
+    answerExperience("u1", "new", storage);
+    answerExperience("u2", "new", storage);
     expect(shouldAutoStart(readProgress("u1", storage), "welcome")).toBe(true);
 
     markTourDone("u1", "welcome", storage);
@@ -27,12 +31,21 @@ describe("tutorial progress", () => {
     expect(shouldAutoStart(readProgress("u1", storage), "cycles")).toBe(false);
 
     restartTours("u1", storage);
-    expect(readProgress("u1", storage)).toEqual({ skipAll: false, done: [] });
+    expect(readProgress("u1", storage)).toEqual({ skipAll: false, done: [], experience: "new" });
+  });
+
+  it("keeps the tours waiting for people who have used a tool like this, until they restart them", () => {
+    const storage = memory();
+    answerExperience("u1", "experienced", storage);
+    expect(shouldAutoStart(readProgress("u1", storage), "welcome")).toBe(false);
+    restartTours("u1", storage);
+    expect(readProgress("u1", storage).experience).toBe("experienced");
+    expect(shouldAutoStart(readProgress("u1", storage), "welcome")).toBe(true);
   });
 
   it("treats unreadable saved data as a fresh start", () => {
     const storage = memory();
     storage.setItem("qq-tutorials:v1:u1", "{not json");
-    expect(readProgress("u1", storage)).toEqual({ skipAll: false, done: [] });
+    expect(readProgress("u1", storage)).toEqual({ skipAll: false, done: [], experience: null });
   });
 });

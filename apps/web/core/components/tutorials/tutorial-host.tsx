@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026-present Qwertyqas contributors
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { observer } from "mobx-react";
 import { useParams, usePathname } from "next/navigation";
 import { driver } from "driver.js";
@@ -16,7 +16,9 @@ import { useProject } from "@/hooks/store/use-project";
 import { useUser } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
 import { createPracticeProject } from "./practice";
-import { markTourDone, readProgress, shouldAutoStart, skipAllTours } from "./progress";
+import { ExperienceQuestion } from "./experience-question";
+import { answerExperience, markTourDone, readProgress, shouldAutoStart, skipAllTours } from "./progress";
+import type { TExperience } from "./progress";
 import type { TTour } from "./tours";
 import { TOURS, tourForPath, workspacePath } from "./tours";
 
@@ -47,7 +49,8 @@ const footerButton = (label: string, className: string, onClick: () => void) => 
 };
 
 /**
- * Starts each page's tour the first time someone opens it (unless they chose "Skip all tutorials"),
+ * Asks once whether the person has used a tool like this before, then starts each page's tour the
+ * first time someone new opens it (unless they chose "Skip all tutorials"),
  * replays a tour when a ? button asks, and creates the practice project. Mounted once per workspace.
  */
 export const TutorialHost = observer(function TutorialHost() {
@@ -64,6 +67,11 @@ export const TutorialHost = observer(function TutorialHost() {
   const { createCycle } = useCycle();
   const { createModule } = useModule();
   const running = useRef(false);
+  // The answer to "Have you used a tool like this before?", read once the person is known.
+  const [experience, setExperience] = useState<TExperience | null | undefined>(undefined);
+  useEffect(() => {
+    if (userId) setExperience(readProgress(userId).experience);
+  }, [userId]);
 
   const practice = useCallback(async () => {
     if (!slug) return;
@@ -145,12 +153,12 @@ export const TutorialHost = observer(function TutorialHost() {
   // First visit to a page with a tour: start it once the page has drawn. Not in automated browsers
   // (Playwright, Selenium set navigator.webdriver): the overlay would block every scripted click.
   useEffect(() => {
-    if (!userId || !slug || navigator.webdriver) return;
+    if (!userId || !slug || !experience || navigator.webdriver) return;
     const tour = tourForPath(workspacePath(pathname, slug));
     if (!tour || !shouldAutoStart(readProgress(userId), tour.id)) return;
     const timer = window.setTimeout(() => run(tour), 1200);
     return () => window.clearTimeout(timer);
-  }, [pathname, slug, userId, run]);
+  }, [pathname, slug, userId, run, experience]);
 
   // Replays from the ? buttons, and the practice project from the Help menu.
   useEffect(() => {
@@ -167,5 +175,14 @@ export const TutorialHost = observer(function TutorialHost() {
     };
   }, [run, practice]);
 
-  return null;
+  // Asked once per person (not in automated browsers, like the tours).
+  if (!userId || !slug || experience !== null || navigator.webdriver) return null;
+  return (
+    <ExperienceQuestion
+      onAnswer={(answer) => {
+        answerExperience(userId, answer);
+        setExperience(answer);
+      }}
+    />
+  );
 });

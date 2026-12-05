@@ -57,11 +57,15 @@ function FeaturesMoreSettingsPage({ params }: Route.ComponentProps) {
   return (
     <SettingsContentWrapper header={<FeaturesMoreProjectSettingsHeader />}>
       <PageHead
-        title={currentProjectDetails?.name ? `${currentProjectDetails.name} settings - More features` : undefined}
+        title={
+          currentProjectDetails?.name
+            ? `${currentProjectDetails.name} settings - Agile, goals, boards & costs`
+            : undefined
+        }
       />
       <section className="w-full">
         <SettingsHeading
-          title="More features"
+          title="Agile, goals, boards & costs"
           description="Turn on only what this project needs. Each one is off until you switch it on, and switching it off hides it again without deleting anything."
         />
         <div className="mt-7 flex flex-col gap-3">

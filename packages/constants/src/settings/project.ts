@@ -10,21 +10,26 @@ import type { TProjectSettingsItem, TProjectSettingsTabs } from "@plane/types";
 
 export enum PROJECT_SETTINGS_CATEGORY {
   GENERAL = "general",
-  FEATURES = "features",
+  // Features in two groups: what most teams turn on, and tools for teams that need more.
+  EVERYDAY_FEATURES = "everyday-features",
+  ADVANCED_FEATURES = "advanced-features",
   WORK_STRUCTURE = "work-structure",
   EXECUTION = "execution",
 }
 
 export const PROJECT_SETTINGS_CATEGORIES: PROJECT_SETTINGS_CATEGORY[] = [
   PROJECT_SETTINGS_CATEGORY.GENERAL,
-  PROJECT_SETTINGS_CATEGORY.FEATURES,
+  PROJECT_SETTINGS_CATEGORY.EVERYDAY_FEATURES,
+  PROJECT_SETTINGS_CATEGORY.ADVANCED_FEATURES,
   PROJECT_SETTINGS_CATEGORY.WORK_STRUCTURE,
   PROJECT_SETTINGS_CATEGORY.EXECUTION,
 ];
 
 export const PROJECT_SETTINGS_CATEGORY_LABELS: Record<PROJECT_SETTINGS_CATEGORY, string> = {
   [PROJECT_SETTINGS_CATEGORY.GENERAL]: "common.general",
-  [PROJECT_SETTINGS_CATEGORY.FEATURES]: "common.features",
+  // Plain English: i18next shows a missing key as written.
+  [PROJECT_SETTINGS_CATEGORY.EVERYDAY_FEATURES]: "Everyday features",
+  [PROJECT_SETTINGS_CATEGORY.ADVANCED_FEATURES]: "Advanced features",
   [PROJECT_SETTINGS_CATEGORY.WORK_STRUCTURE]: "common.work_structure",
   [PROJECT_SETTINGS_CATEGORY.EXECUTION]: "common.execution",
 };
@@ -83,7 +88,7 @@ export const PROJECT_SETTINGS: Record<TProjectSettingsTabs, TProjectSettingsItem
   // shows a missing key as written.
   features_more: {
     key: "features_more",
-    i18n_label: "More features",
+    i18n_label: "Agile, goals, boards & costs",
     href: `/features/more`,
     access: [EUserProjectRoles.ADMIN],
     highlight: (pathname: string, baseUrl: string) => pathname === `${baseUrl}/features/more/`,
@@ -138,12 +143,14 @@ export const PROJECT_SETTINGS_FLAT_MAP: TProjectSettingsItem[] = Object.values(P
 
 export const GROUPED_PROJECT_SETTINGS: Record<PROJECT_SETTINGS_CATEGORY, TProjectSettingsItem[]> = {
   [PROJECT_SETTINGS_CATEGORY.GENERAL]: [PROJECT_SETTINGS["general"], PROJECT_SETTINGS["members"]],
-  [PROJECT_SETTINGS_CATEGORY.FEATURES]: [
+  [PROJECT_SETTINGS_CATEGORY.EVERYDAY_FEATURES]: [
     PROJECT_SETTINGS["features_cycles"],
-    PROJECT_SETTINGS["features_modules"],
-    PROJECT_SETTINGS["features_views"],
     PROJECT_SETTINGS["features_pages"],
     PROJECT_SETTINGS["features_intake"],
+  ],
+  [PROJECT_SETTINGS_CATEGORY.ADVANCED_FEATURES]: [
+    PROJECT_SETTINGS["features_modules"],
+    PROJECT_SETTINGS["features_views"],
     PROJECT_SETTINGS["features_more"],
   ],
   [PROJECT_SETTINGS_CATEGORY.WORK_STRUCTURE]: [
