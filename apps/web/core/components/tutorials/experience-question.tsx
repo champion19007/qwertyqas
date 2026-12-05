@@ -11,19 +11,22 @@ const ANSWERS: { value: TExperience; icon: typeof Compass; title: string; detail
     value: "new",
     icon: Compass,
     title: "No, this is new to me",
-    detail: "Each page shows a short tour the first time you open it, and you can practise with sample data.",
+    detail:
+      "You start with the Simple layout (work items, pages, intake and the AI agent) and a short tour on each page.",
   },
   {
     value: "experienced",
     icon: Rocket,
     title: "Yes, I know my way around",
-    detail: "No tours. The ? next to a page title explains it whenever you want.",
+    detail:
+      "You get the Project manager layout: sprints, epics, backlog, goals, budget, status, reports and more. No tours.",
   },
 ];
 
 /**
  * Asked once per person, on their first visit to a workspace: have they used a tool like this
- * before? The answer decides whether the page tours start by themselves (TutorialHost).
+ * before? The answer picks their layout (lib/layout-choice.ts) and whether the page tours start by
+ * themselves (TutorialHost).
  */
 export function ExperienceQuestion({ onAnswer }: { onAnswer: (experience: TExperience) => void }) {
   return (
@@ -33,7 +36,8 @@ export function ExperienceQuestion({ onAnswer }: { onAnswer: (experience: TExper
         <div className="flex flex-col gap-1">
           <Dialog.Title className="text-18 font-semibold text-primary">Welcome to Friday</Dialog.Title>
           <p className="text-13 text-secondary">
-            Have you used a tool like Jira, Linear, Asana or Trello before? We will set up the help to match.
+            Have you used a tool like Jira, Linear, Asana or Trello before? We will set up your layout and help to
+            match.
           </p>
         </div>
         <div className="flex flex-col gap-2">
@@ -52,7 +56,9 @@ export function ExperienceQuestion({ onAnswer }: { onAnswer: (experience: TExper
             </button>
           ))}
         </div>
-        <p className="text-12 text-tertiary">You can restart the tours any time from Help.</p>
+        <p className="text-12 text-tertiary">
+          Switch layouts any time in Settings › Preferences, and restart the tours from Help.
+        </p>
       </div>
     </ModalCore>
   );

@@ -13,7 +13,10 @@ import { useWorkspace } from "@/hooks/store/use-workspace";
 import { useUserPermissions } from "@/hooks/store/user";
 import { WORKSPACE_MODE_OPTIONS, type TWorkspaceMode, modeKind } from "@/lib/workspace-mode";
 
-/** Workspace settings > General: Simple (new to agile) or Agile (works in sprints). */
+/**
+ * Workspace settings > General: the default layout (Simple or Project manager) for people who have
+ * not picked their own yet in the welcome question or Settings › Preferences.
+ */
 export const WorkspaceModePicker = observer(function WorkspaceModePicker() {
   const { currentWorkspace, updateWorkspace } = useWorkspace();
   const { allowPermissions } = useUserPermissions();
@@ -29,11 +32,11 @@ export const WorkspaceModePicker = observer(function WorkspaceModePicker() {
       await updateWorkspace(currentWorkspace.slug, { mode });
       setToast({
         type: TOAST_TYPE.SUCCESS,
-        title: "Mode changed",
-        message: "Everyone in the workspace now sees this layout. Nothing was deleted.",
+        title: "Default layout changed",
+        message: "People who have not picked their own layout now see this one. Nothing was deleted.",
       });
     } catch {
-      setToast({ type: TOAST_TYPE.ERROR, title: "Mode not changed", message: "Please try again." });
+      setToast({ type: TOAST_TYPE.ERROR, title: "Default layout not changed", message: "Please try again." });
     } finally {
       setSaving(null);
     }
@@ -43,11 +46,11 @@ export const WorkspaceModePicker = observer(function WorkspaceModePicker() {
     <section className="mt-10 flex flex-col gap-3 border-t border-subtle pt-8" aria-labelledby="workspace-mode-title">
       <div>
         <h3 id="workspace-mode-title" className="text-16 font-medium text-primary">
-          Does your team work in sprints?
+          Default layout
         </h3>
         <p className="text-13 text-tertiary">
-          Simple keeps the sidebar short for people new to agile; Agile adds sprints, epics, the backlog and reports.
-          Switching changes what everyone sees; it never deletes anything.
+          Each person picks their own layout when they first arrive, and can switch in Settings › Preferences. This is
+          what people see until they choose. It never deletes anything.
         </p>
       </div>
       <div role="radiogroup" aria-labelledby="workspace-mode-title" className="grid gap-3 sm:grid-cols-2">
@@ -76,7 +79,7 @@ export const WorkspaceModePicker = observer(function WorkspaceModePicker() {
           );
         })}
       </div>
-      {!isAdmin && <p className="text-12 text-tertiary">Only workspace admins can change the mode.</p>}
+      {!isAdmin && <p className="text-12 text-tertiary">Only workspace admins can change the default layout.</p>}
     </section>
   );
 });

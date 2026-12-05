@@ -10,8 +10,8 @@ import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { CycleIcon, IntakeIcon, ModuleIcon, PageIcon, ViewsIcon, WorkItemsIcon } from "@plane/propel/icons";
 import type { EUserProjectRoles, IPartialProject } from "@plane/types";
 import type { TNavigationItem } from "@/components/navigation/tab-navigation-root";
-import { useWorkspace } from "@/hooks/store/use-workspace";
 import { isHiddenInMode } from "@/lib/workspace-mode";
+import { useLayoutMode } from "@/lib/layout-choice";
 
 type UseNavigationItemsProps = {
   workspaceSlug: string;
@@ -31,7 +31,8 @@ export const useNavigationItems = ({
   project,
   allowPermissions,
 }: UseNavigationItemsProps): TNavigationItem[] => {
-  const mode = useWorkspace().currentWorkspace?.mode;
+  // Each person's own layout, else the workspace default (lib/layout-choice.ts).
+  const mode = useLayoutMode();
   // Base navigation items
   const baseNavigation = useCallback(
     // oxlint-disable-next-line no-shadow

@@ -15,9 +15,9 @@ import { joinUrlPath } from "@plane/utils";
 import { SidebarNavItem } from "@/components/sidebar/sidebar-navigation";
 import { useAppTheme } from "@/hooks/store/use-app-theme";
 import { useUser, useUserPermissions } from "@/hooks/store/user";
-import { useWorkspace } from "@/hooks/store/use-workspace";
 import { useWorkspaceNavigationPreferences } from "@/hooks/use-navigation-preferences";
 import { isWorkspaceItemShown } from "@/lib/workspace-mode";
+import { useLayoutMode } from "@/lib/layout-choice";
 // plane web imports
 import { getSidebarNavigationItemIcon } from "@/components/workspace/sidebar/helper";
 
@@ -37,7 +37,8 @@ export const SidebarItemBase = observer(function SidebarItemBase({
   const { workspaceSlug } = useParams();
   const { allowPermissions } = useUserPermissions();
   const { isWorkspaceItemPinned } = useWorkspaceNavigationPreferences();
-  const mode = useWorkspace().currentWorkspace?.mode;
+  // Each person's own layout, else the workspace default (lib/layout-choice.ts).
+  const mode = useLayoutMode();
   const { data } = useUser();
 
   const { toggleSidebar, isExtendedSidebarOpened, toggleExtendedSidebar } = useAppTheme();

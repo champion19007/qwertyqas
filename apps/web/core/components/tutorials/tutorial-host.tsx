@@ -16,6 +16,7 @@ import { useProject } from "@/hooks/store/use-project";
 import { useUser } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
 import { createPracticeProject } from "./practice";
+import { layoutFromExperience, setLayout } from "@/lib/layout-choice";
 import { ExperienceQuestion } from "./experience-question";
 import { answerExperience, markTourDone, readProgress, shouldAutoStart, skipAllTours } from "./progress";
 import type { TExperience } from "./progress";
@@ -181,6 +182,7 @@ export const TutorialHost = observer(function TutorialHost() {
     <ExperienceQuestion
       onAnswer={(answer) => {
         answerExperience(userId, answer);
+        setLayout(userId, layoutFromExperience(answer));
         setExperience(answer);
       }}
     />

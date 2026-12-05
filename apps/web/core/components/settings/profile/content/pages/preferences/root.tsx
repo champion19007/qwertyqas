@@ -15,6 +15,7 @@ import { ReportChartsSetting } from "@/components/insights/chart-picker";
 // local imports
 import { ProfileSettingsDefaultPreferencesList } from "./default-list";
 import { ProfileSettingsLanguageAndTimezonePreferencesList } from "./language-and-timezone-list";
+import { LayoutSetting } from "./layout-setting";
 import { ShortcutModeSetting } from "./shortcut-mode-setting";
 
 export const PreferencesProfileSettings = observer(function PreferencesProfileSettings() {
@@ -31,6 +32,9 @@ export const PreferencesProfileSettings = observer(function PreferencesProfileSe
         description={t("account_settings.preferences.description")}
       />
       <div className="mt-7 flex w-full flex-col gap-6">
+        <section>
+          <LayoutSetting />
+        </section>
         <section>
           <ProfileSettingsDefaultPreferencesList />
         </section>

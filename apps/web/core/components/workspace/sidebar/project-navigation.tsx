@@ -20,8 +20,8 @@ import { useAppTheme } from "@/hooks/store/use-app-theme";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useProject } from "@/hooks/store/use-project";
 import { useUserPermissions } from "@/hooks/store/user";
-import { useWorkspace } from "@/hooks/store/use-workspace";
 import { SIDEBAR_AGILE_VIEWS, isHiddenInMode, projectNavPlacement } from "@/lib/workspace-mode";
+import { useLayoutMode } from "@/lib/layout-choice";
 import { agileViewLabel, agileViews, getAgileView } from "@/helpers/agile-navigation";
 
 export type TNavigationItem = {
@@ -192,7 +192,8 @@ export const ProjectNavigation = observer(function ProjectNavigation(props: TPro
   );
 
   // memoized navigation items and adding additional navigation items
-  const mode = useWorkspace().currentWorkspace?.mode;
+  // Each person's own layout, else the workspace default (lib/layout-choice.ts).
+  const mode = useLayoutMode();
   const navigationItemsMemo = useMemo(() => {
     const navigationItems = (slug: string, id: string): TNavigationItem[] => {
       const all = baseNavigation(slug, id);

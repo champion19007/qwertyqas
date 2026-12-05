@@ -4,10 +4,12 @@
  * See the LICENSE file for details.
  */
 
-// Settings > General > Mode, and the question asked when a workspace is created: does the team
-// work in sprints? Simple shows a short sidebar for people new to agile; Agile adds sprints, epics,
-// the backlog and reports. A mode only hides; nothing is deleted, and pages stay reachable by
-// their address.
+// The two layouts: Simple (a short sidebar for people new to tools like this) and Project manager
+// (every tool a PM reaches for: sprints, epics, backlog, views, goals, budget, status, reports,
+// automations and initiatives). Each person has their own (lib/layout-choice.ts, set by the welcome
+// question and Settings › Preferences); the workspace's stored mode is only the default until they
+// choose. A layout only hides; nothing is deleted, and pages stay reachable by their address.
+// Internally the Project manager layout is still the "agile" kind.
 //
 // Stored values come from the earlier three modes (apps/edge auth schema v16) and are kept, so no
 // migration is needed: "startup" is Simple, "enterprise" is Agile, and the old default "combined"
@@ -29,10 +31,22 @@ export type TNavPlacement = "main" | "more" | "hidden";
 
 const MAIN: Record<TModeKind, ReadonlySet<string>> = {
   simple: new Set(["work_items", "pages", "intake", "ai_agent"]),
-  agile: new Set(["work_items", "cycles", "modules", "views", "pages", "intake", "agile", "ai_agent"]),
+  agile: new Set([
+    "work_items",
+    "cycles",
+    "modules",
+    "views",
+    "pages",
+    "intake",
+    "agile",
+    "planning",
+    "costs",
+    "status",
+    "ai_agent",
+  ]),
 };
-/** Tools few teams need: tucked into "More" in Agile mode, hidden in Simple mode. */
-const EXTRAS: ReadonlySet<string> = new Set(["planning", "boards", "costs", "status"]);
+/** Tools few teams need: tucked into "More" in the Project manager layout, hidden in Simple. */
+const EXTRAS: ReadonlySet<string> = new Set(["boards"]);
 
 export const projectNavPlacement = (mode: unknown, key: string): TNavPlacement => {
   const kind = modeKind(mode);
@@ -53,8 +67,15 @@ export const isHiddenInMode = (mode: unknown, key: string) => projectNavPlacemen
  */
 export const SIDEBAR_AGILE_VIEWS: ReadonlySet<string> = new Set(["backlog", "reports"]);
 
-/** Workspace sidebar items for agile teams only. */
-const AGILE_ONLY_WORKSPACE_ITEMS: ReadonlySet<string> = new Set(["initiatives", "epics", "status", "views"]);
+/** Workspace sidebar items in the Project manager layout only. */
+const AGILE_ONLY_WORKSPACE_ITEMS: ReadonlySet<string> = new Set([
+  "initiatives",
+  "epics",
+  "status",
+  "views",
+  "insights",
+  "automations",
+]);
 export const isWorkspaceItemShown = (mode: unknown, key: string) =>
   modeKind(mode) === "agile" || !AGILE_ONLY_WORKSPACE_ITEMS.has(key);
 
@@ -65,13 +86,13 @@ export const WORKSPACE_MODE_OPTIONS: { value: TWorkspaceMode; kind: TModeKind; t
       kind: "simple",
       title: "Simple",
       description:
-        "New to agile, or just want to get things done: a board, docs and an AI agent. Nothing to learn first.",
+        "New to tools like this, or just want to get things done: work items, docs, intake and the AI agent. Nothing to learn first.",
     },
     {
       value: AGILE_MODE,
       kind: "agile",
-      title: "Agile",
+      title: "Project manager",
       description:
-        "Your team works in sprints: cycles, epics, a backlog, reports and views, with extra tools under More.",
+        "Everything a PM uses: sprints, epics, backlog, views, goals, budget, status, reports, Gantt, automations and initiatives.",
     },
   ];

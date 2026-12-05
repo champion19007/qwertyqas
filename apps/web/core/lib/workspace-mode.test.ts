@@ -46,7 +46,7 @@ describe("workspace mode", () => {
     expect(isHiddenInMode("startup", "costs")).toBe(true);
   });
 
-  it("adds sprints, epics, views and agile planning in Agile mode, with the extras under More", () => {
+  it("shows every PM tool in the Project manager layout, with only Boards under More", () => {
     expect(placed("enterprise", "main")).toEqual([
       "work_items",
       "cycles",
@@ -55,9 +55,13 @@ describe("workspace mode", () => {
       "pages",
       "intake",
       "agile",
+      "planning",
+      "costs",
+      "status",
       "ai_agent",
     ]);
-    expect(placed("enterprise", "more")).toEqual(["planning", "boards", "costs", "status"]);
+    expect(placed("enterprise", "more")).toEqual(["boards"]);
+    expect(isHiddenInMode("startup", "planning")).toBe(true);
     expect(placed("enterprise", "hidden")).toEqual([]);
   });
 
@@ -69,11 +73,14 @@ describe("workspace mode", () => {
     expect([...SIDEBAR_AGILE_VIEWS]).toEqual(["backlog", "reports"]);
   });
 
-  it("hides Initiatives and workspace Views in Simple mode only", () => {
+  it("keeps the PM workspace pages out of the Simple layout only", () => {
     expect(isWorkspaceItemShown("startup", "initiatives")).toBe(false);
     expect(isWorkspaceItemShown("startup", "views")).toBe(false);
     expect(isWorkspaceItemShown("startup", "epics")).toBe(false);
     expect(isWorkspaceItemShown("startup", "status")).toBe(false);
+    expect(isWorkspaceItemShown("startup", "insights")).toBe(false);
+    expect(isWorkspaceItemShown("startup", "automations")).toBe(false);
+    expect(isWorkspaceItemShown("enterprise", "insights")).toBe(true);
     expect(isWorkspaceItemShown("startup", "home")).toBe(true);
     expect(isWorkspaceItemShown("enterprise", "initiatives")).toBe(true);
   });
