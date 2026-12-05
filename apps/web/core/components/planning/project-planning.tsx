@@ -3,6 +3,8 @@ import { useTranslation } from "@plane/i18n";
 import { useState } from "react";
 import { Link } from "react-router";
 import useSWR from "swr";
+import { GOAL_HEALTH_LABEL, daysUntil, goalHealth } from "./goal-health";
+import type { TGoalHealth } from "./goal-health";
 import type { PlanningWorkItem, ProjectGoal, ProjectIdea } from "@/services/planning.service";
 import { planningService } from "@/services/planning.service";
 import { GoalEditor } from "./goal-editor";
@@ -12,6 +14,31 @@ import { FeatureDialog } from "./feature-dialog";
 import { ideaStatuses, planningButton, planningPrimaryButton, planningTab, planningError } from "./styles";
 
 type Props = { workspaceSlug: string; projectId: string };
+
+const HEALTH_DOT: Record<TGoalHealth, string> = {
+  achieved: "bg-success-primary",
+  on_track: "bg-success-primary",
+  at_risk: "bg-warning-primary",
+  overdue: "bg-danger-primary",
+  no_date: "bg-layer-3",
+  archived: "bg-layer-3",
+};
+
+function HealthBadge({ health }: { health: TGoalHealth }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-subtle px-2 py-0.5 text-12 font-medium text-primary">
+      <span aria-hidden className={`size-2 rounded-full ${HEALTH_DOT[health]}`} />
+      {GOAL_HEALTH_LABEL[health]}
+    </span>
+  );
+}
+
+/** "Due in 5 days", "Due today", "3 days late". */
+const dueText = (date: string, today: Date) => {
+  const left = daysUntil(date, today);
+  if (left === 0) return "Due today";
+  return left > 0 ? `Due in ${left} day${left === 1 ? "" : "s"}` : `${-left} day${left === -1 ? "" : "s"} late`;
+};
 
 function WorkItemLink({ item, workspaceSlug }: { item: PlanningWorkItem; workspaceSlug: string }) {
   return (
@@ -35,6 +62,10 @@ export function ProjectPlanning({ workspaceSlug, projectId }: Props) {
   const [notice, setNotice] = useState("");
   const [actionError, setActionError] = useState<string | null>(null);
   const [converting, setConverting] = useState<string | null>(null);
+  // An idea dragged onto another status column takes that status.
+  const [draggingIdea, setDraggingIdea] = useState<string | null>(null);
+  const [dropStatus, setDropStatus] = useState<string | null>(null);
+  const today = new Date();
   const goals = useSWR(["project-goals", workspaceSlug, projectId, goalPage], () =>
     planningService.goals(workspaceSlug, projectId, { page: goalPage })
   );
@@ -73,6 +104,34 @@ export function ProjectPlanning({ workspaceSlug, projectId }: Props) {
       setConverting(null);
     }
   }
+
+  async function moveIdea(id: string, status: ProjectIdea["status"]) {
+    const item = ideas.data?.results.find((value) => value.id === id);
+    if (!item || item.status === status) return;
+    setActionError(null);
+    void ideas.mutate(
+      (data) =>
+        data && { ...data, results: data.results.map((value) => (value.id === id ? { ...value, status } : value)) },
+      { revalidate: false }
+    );
+    try {
+      await planningService.saveIdea(
+        workspaceSlug,
+        projectId,
+        { title: item.title, description: item.description, status, goal_id: item.goal_id },
+        id
+      );
+      setNotice(t("agile.planning.idea_saved"));
+    } catch (cause) {
+      setActionError(planningError(cause));
+    } finally {
+      void ideas.mutate();
+    }
+  }
+
+  const goalTitle = (id: string) => goals.data?.results.find((value) => value.id === id)?.title;
+  const health = (goals.data?.results ?? []).map((item) => goalHealth(item, today));
+  const healthCount = (value: TGoalHealth) => health.filter((item) => item === value).length;
 
   return (
     <section
@@ -171,6 +230,19 @@ export function ProjectPlanning({ workspaceSlug, projectId }: Props) {
           <>
             {tab === "goals" && goals.data && (
               <section aria-label={t("agile.planning.project_goals")} className="space-y-4">
+                {goals.data.count > 0 && (
+                  <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                    {(["on_track", "at_risk", "overdue", "achieved"] as const).map((value) => (
+                      <div key={value} className="rounded-md border border-subtle bg-layer-1 px-3 py-2">
+                        <dt className="flex items-center gap-1.5 text-12 text-secondary">
+                          <span aria-hidden className={`size-2 rounded-full ${HEALTH_DOT[value]}`} />
+                          {GOAL_HEALTH_LABEL[value]}
+                        </dt>
+                        <dd className="text-18 font-semibold text-primary">{healthCount(value)}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
                 {goals.data.count === 0 && (
                   <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-subtle px-6 py-10 text-center">
                     <span className="grid size-10 place-items-center rounded-lg bg-layer-2 text-secondary">
@@ -197,10 +269,15 @@ export function ProjectPlanning({ workspaceSlug, projectId }: Props) {
                     >
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div className="min-w-0 space-y-1">
-                          <h2 className="font-semibold break-words text-primary">{item.title}</h2>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h2 className="font-semibold break-words text-primary">{item.title}</h2>
+                            <HealthBadge health={goalHealth(item, today)} />
+                          </div>
                           <p className="text-13 text-secondary">
                             {t(`agile.planning.goal_status.${item.status}`)}
-                            {item.target_date ? ` · Target ${item.target_date}` : " · No target date"}
+                            {item.target_date
+                              ? ` · Target ${item.target_date}${item.status === "achieved" || item.status === "archived" ? "" : ` · ${dueText(item.target_date, today)}`}`
+                              : " · No target date"}
                           </p>
                         </div>
                         {item.can_edit && (
@@ -254,7 +331,11 @@ export function ProjectPlanning({ workspaceSlug, projectId }: Props) {
             )}
             {tab === "ideas" && ideas.data && (
               <>
-                {ideas.data.count === 0 && <p className="text-13 text-secondary">{t("agile.planning.no_ideas")}</p>}
+                {ideas.data.count === 0 ? (
+                  <p className="text-13 text-secondary">{t("agile.planning.no_ideas")}</p>
+                ) : (
+                  <p className="text-12 text-tertiary">Drag an idea to another column to change its status.</p>
+                )}
                 <section
                   aria-label={t("agile.planning.idea_board")}
                   className="flex items-start gap-4 overflow-x-auto pb-4"
@@ -265,7 +346,22 @@ export function ProjectPlanning({ workspaceSlug, projectId }: Props) {
                     return (
                       <section
                         key={value}
-                        className="w-72 shrink-0 rounded-md bg-layer-1 p-3"
+                        onDragOver={(event) => {
+                          if (!draggingIdea) return;
+                          event.preventDefault();
+                          event.dataTransfer.dropEffect = "move";
+                          setDropStatus(value);
+                        }}
+                        onDragLeave={(event) => {
+                          if (!event.currentTarget.contains(event.relatedTarget as Node)) setDropStatus(null);
+                        }}
+                        onDrop={(event) => {
+                          event.preventDefault();
+                          setDropStatus(null);
+                          setDraggingIdea(null);
+                          void moveIdea(event.dataTransfer.getData("text/plain"), value as ProjectIdea["status"]);
+                        }}
+                        className={`w-72 shrink-0 rounded-md bg-layer-1 p-3 transition-colors ${dropStatus === value ? "bg-accent-subtle outline-2 outline-offset-2 outline-accent-strong" : ""}`}
                         aria-label={t("agile.planning.status_ideas", { status: label })}
                       >
                         <h2 className="mb-3 text-13 font-semibold text-primary">
@@ -281,7 +377,17 @@ export function ProjectPlanning({ workspaceSlug, projectId }: Props) {
                             <article
                               key={item.id}
                               aria-label={item.title}
-                              className="min-w-0 space-y-3 rounded border border-strong bg-surface-1 p-3"
+                              draggable={item.can_edit && !editor}
+                              onDragStart={(event) => {
+                                event.dataTransfer.setData("text/plain", item.id);
+                                event.dataTransfer.effectAllowed = "move";
+                                setDraggingIdea(item.id);
+                              }}
+                              onDragEnd={() => {
+                                setDraggingIdea(null);
+                                setDropStatus(null);
+                              }}
+                              className={`min-w-0 space-y-3 rounded border border-strong bg-surface-1 p-3 ${item.can_edit && !editor ? "cursor-grab active:cursor-grabbing" : ""} ${draggingIdea === item.id ? "opacity-50" : ""}`}
                             >
                               <h3 className="text-13 font-semibold break-words text-primary">{item.title}</h3>
                               {item.description && (
@@ -290,7 +396,11 @@ export function ProjectPlanning({ workspaceSlug, projectId }: Props) {
                                 </p>
                               )}
                               {item.goal_id && (
-                                <p className="text-13 text-secondary">{t("agile.planning.linked_to_goal")}</p>
+                                <p className="text-13 text-secondary">
+                                  {goalTitle(item.goal_id)
+                                    ? `Goal: ${goalTitle(item.goal_id)}`
+                                    : t("agile.planning.linked_to_goal")}
+                                </p>
                               )}
                               {item.work_item && <WorkItemLink item={item.work_item} workspaceSlug={workspaceSlug} />}
                               {item.can_edit && (
