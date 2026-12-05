@@ -26,35 +26,29 @@ export const workspaceModeOf = (value: unknown): TWorkspaceMode =>
 
 export const modeKind = (value: unknown): TModeKind => (workspaceModeOf(value) === "startup" ? "simple" : "agile");
 
-/** Where a project's navigation item goes: the sidebar, or nowhere. */
-export type TNavPlacement = "main" | "hidden";
+/** Where a project's navigation item goes: the sidebar, the project's collapsed "More", or nowhere. */
+export type TNavPlacement = "main" | "more" | "hidden";
 
-const MAIN: Record<TModeKind, ReadonlySet<string>> = {
-  simple: new Set(["work_items", "pages", "intake", "ai_agent"]),
-  agile: new Set([
-    "work_items",
-    "cycles",
-    "modules",
-    "views",
-    "pages",
-    "intake",
-    "agile",
-    "planning",
-    "costs",
-    "status",
-    "ai_agent",
-  ]),
+// Like Linear and Asana: a project shows a few everyday tools, and the rest wait under "More".
+const PLACEMENT: Record<TModeKind, { main: ReadonlySet<string>; more: ReadonlySet<string> }> = {
+  simple: { main: new Set(["work_items", "pages", "intake"]), more: new Set() },
+  agile: {
+    main: new Set(["work_items", "cycles", "modules", "pages", "intake"]),
+    more: new Set(["views", "agile", "planning", "costs"]),
+  },
 };
+const KNOWN: ReadonlySet<string> = new Set([...PLACEMENT.agile.main, ...PLACEMENT.agile.more]);
 
 export const projectNavPlacement = (mode: unknown, key: string): TNavPlacement => {
-  const kind = modeKind(mode);
-  if (MAIN[kind].has(key)) return "main";
-  // A known item this mode does not list (Cycles in Simple mode) is hidden; items added later, or
-  // by a plugin, show until a mode says otherwise.
-  return MAIN.agile.has(key) ? "hidden" : "main";
+  const { main, more } = PLACEMENT[modeKind(mode)];
+  if (main.has(key)) return "main";
+  if (more.has(key)) return "more";
+  // A known item this layout does not list (Cycles in Simple) is hidden; items added later, or
+  // by a plugin, show until a layout says otherwise.
+  return KNOWN.has(key) ? "hidden" : "main";
 };
 
-/** Hidden entirely in this mode. */
+/** Hidden entirely in this mode (a "More" item still counts as shown). */
 export const isHiddenInMode = (mode: unknown, key: string) => projectNavPlacement(mode, key) === "hidden";
 
 /**

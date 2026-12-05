@@ -47,12 +47,12 @@ export const TOURS: TTour[] = [
       {
         target: "sidebar-nav",
         title: "Your places",
-        body: "Home is your day at a glance and Your work lists what is assigned to you. Views, Initiatives, Reports and Automations work across every project.",
+        body: "Home is your day at a glance and Your work lists what is assigned to you. The Workspace group below holds All work, the Agent and the pages that span every project.",
       },
       {
         target: "projects",
         title: "Projects",
-        body: "Each project holds its work items, cycles, modules, pages and more. Pin the ones you use most.",
+        body: "Each project shows its everyday tools; the rest wait under More. Pin what you use most and it appears in Pinned.",
       },
       {
         target: "create",

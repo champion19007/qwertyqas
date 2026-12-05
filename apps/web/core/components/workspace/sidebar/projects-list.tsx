@@ -8,14 +8,13 @@ import { useState, useRef, useEffect } from "react";
 import { combine } from "@atlaskit/pragmatic-drag-and-drop/combine";
 import { autoScrollForElements } from "@atlaskit/pragmatic-drag-and-drop-auto-scroll/element";
 import { observer } from "mobx-react";
-import Link from "next/link";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { Ellipsis } from "lucide-react";
 import { Disclosure, Transition } from "@headlessui/react";
 // plane imports
 import { EUserPermissions, EUserPermissionsLevel, PROJECT_TRACKER_ELEMENTS } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
-import { ChevronRightIcon, PlusIcon, ProjectIcon, WorkItemsIcon } from "@plane/propel/icons";
+import { ChevronRightIcon, PlusIcon, ProjectIcon } from "@plane/propel/icons";
 import { IconButton } from "@plane/propel/icon-button";
 import { TOAST_TYPE, setToast } from "@plane/propel/toast";
 import { CustomMenu, Loader } from "@plane/ui";
@@ -33,7 +32,6 @@ import { useProjectNavigationPreferences } from "@/hooks/use-navigation-preferen
 import type { TProject } from "@plane/types";
 // local imports
 import { SidebarProjectsListItem } from "./projects-list-item";
-import { ALL_WORK_HREF, isAllWorkActive } from "./sidebar-sections";
 
 export const SidebarProjectsList = observer(function SidebarProjectsList() {
   // states
@@ -46,7 +44,7 @@ export const SidebarProjectsList = observer(function SidebarProjectsList() {
   const { toggleCreateProjectModal } = useCommandPalette();
   const { allowPermissions } = useUserPermissions();
   const { preferences: projectPreferences } = useProjectNavigationPreferences();
-  const { isExtendedProjectSidebarOpened, toggleExtendedProjectSidebar, toggleSidebar } = useAppTheme();
+  const { isExtendedProjectSidebarOpened, toggleExtendedProjectSidebar } = useAppTheme();
 
   const { loader, getPartialProjectById, joinedProjectIds: joinedProjects, updateProjectView } = useProject();
   // router params
@@ -225,17 +223,6 @@ export const SidebarProjectsList = observer(function SidebarProjectsList() {
               {isAllProjectsListOpen && (
                 <Disclosure.Panel as="div" className="flex flex-col gap-0.5" static>
                   <>
-                    <Link
-                      href={joinUrlPath(workspaceSlug?.toString() ?? "", ALL_WORK_HREF)}
-                      onClick={() => window.innerWidth < 768 && toggleSidebar()}
-                    >
-                      <SidebarNavItem isActive={isAllWorkActive(pathname)}>
-                        <span className="flex items-center gap-1.5 text-13 font-medium">
-                          <WorkItemsIcon className="size-4 flex-shrink-0" />
-                          All work
-                        </span>
-                      </SidebarNavItem>
-                    </Link>
                     {displayedProjects.map((projectId, index) => (
                       <SidebarProjectsListItem
                         key={projectId}

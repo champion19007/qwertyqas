@@ -5,7 +5,7 @@ import { useState } from "react";
 import { observer } from "mobx-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { Blocks, Settings, UserPlus } from "lucide-react";
+import { Settings, UserPlus } from "lucide-react";
 // plane imports
 import { EUserPermissions, EUserPermissionsLevel, WORKSPACE_SETTINGS } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
@@ -21,7 +21,7 @@ import { useUserPermissions } from "@/hooks/store/user";
 
 const ROW = "flex items-center gap-1.5 text-13 font-medium";
 
-/** Pinned to the bottom of the sidebar: Settings, Integrations and, for admins, Invite members. */
+/** Pinned to the bottom of the sidebar: Settings (integrations live inside) and, for admins, Invite members. */
 export const SidebarFooter = observer(function SidebarFooter() {
   const [isInviteOpen, setIsInviteOpen] = useState(false);
   const { t } = useTranslation();
@@ -32,10 +32,9 @@ export const SidebarFooter = observer(function SidebarFooter() {
     workspace: { inviteMembersToWorkspace },
   } = useMember();
 
-  const links = [
-    { ...WORKSPACE_SETTINGS.general, label: "Settings", icon: Settings },
-    { ...WORKSPACE_SETTINGS.integrations, label: "Integrations", icon: Blocks },
-  ].filter((link) => allowPermissions(link.access, EUserPermissionsLevel.WORKSPACE, slug));
+  const links = [{ ...WORKSPACE_SETTINGS.general, label: "Settings", icon: Settings }].filter((link) =>
+    allowPermissions(link.access, EUserPermissionsLevel.WORKSPACE, slug)
+  );
   const canInvite = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE, slug);
 
   // Same outcome as Settings > Members: an invitation stands even when its email could not go out.

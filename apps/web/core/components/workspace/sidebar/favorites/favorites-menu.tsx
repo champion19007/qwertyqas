@@ -181,6 +181,9 @@ export const SidebarFavoritesMenu = observer(function SidebarFavoritesMenu() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [elementRef.current, isDragging]);
 
+  // Like Linear's Favorites: the section appears once something is pinned, not as an empty box.
+  if (Object.keys(groupedFavorites).length === 0 && !createNewFolder) return null;
+
   return (
     <>
       <Disclosure as="div" defaultOpen ref={containerRef}>
