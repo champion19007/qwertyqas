@@ -14,6 +14,58 @@ import {
 } from "@/components/planning/styles";
 import { FeatureDialog } from "@/components/planning/feature-dialog";
 import { BudgetForm, ExpenseForm } from "./cost-forms";
+import { byCategory, byMonth, expensesCsv, fromCents, toCents } from "./cost-breakdown";
+import type { TCostRow } from "./cost-breakdown";
+
+/** Every expense in the range, all pages, for the breakdowns and the CSV. */
+// ponytail: loads every page; fine for a project's expenses, add a server total per group if lists grow to thousands.
+async function allExpenses(slug: string, projectId: string, range: CostRange) {
+  const results: ProjectExpense[] = [];
+  for (let page: number | null = 1; page; ) {
+    // oxlint-disable-next-line no-await-in-loop -- each page names the next
+    const data = await costsService.expenses(slug, projectId, page, range);
+    results.push(...data.results);
+    page = data.next_page;
+  }
+  return results;
+}
+
+function download(name: string, text: string) {
+  const url = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
+  const link = Object.assign(document.createElement("a"), { href: url, download: name });
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+/** A labelled bar per row, scaled to the largest; the value is written beside each bar. */
+function CostBars({ title, rows, currency }: { title: string; rows: TCostRow[]; currency: string }) {
+  const max = Math.max(1, ...rows.map((row) => row.cents));
+  return (
+    <section aria-label={title} className="min-w-0 space-y-3">
+      <h2 className="text-13 font-semibold text-primary">{title}</h2>
+      {rows.length === 0 ? (
+        <p className="text-13 text-secondary">No expenses in this range.</p>
+      ) : (
+        <ul className="space-y-2">
+          {rows.map((row) => (
+            <li key={row.label} className="grid grid-cols-[minmax(0,8rem)_1fr_auto] items-center gap-3 text-13">
+              <span className="truncate text-secondary" title={row.label}>
+                {row.label}
+              </span>
+              <span className="h-2 overflow-hidden rounded-full bg-layer-2">
+                <span
+                  className="block h-full rounded-full bg-accent-primary"
+                  style={{ width: `${(row.cents / max) * 100}%` }}
+                />
+              </span>
+              <span className="text-primary tabular-nums">{amount(currency, fromCents(row.cents))}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
 
 type Props = { workspaceSlug: string; projectId: string };
 function Pages({
@@ -65,12 +117,28 @@ export function ProjectCosts({ workspaceSlug, projectId }: Props) {
     report.data?.budget ? ["project-expenses", workspaceSlug, projectId, expensePage, range] : null,
     () => costsService.expenses(workspaceSlug, projectId, expensePage, range)
   );
+  const everyExpense = useSWR(
+    report.data?.budget && tab === "report" ? ["project-expenses-all", workspaceSlug, projectId, range] : null,
+    () => allExpenses(workspaceSlug, projectId, range)
+  );
+  async function exportCsv(currency: string) {
+    try {
+      const list = everyExpense.data ?? (await allExpenses(workspaceSlug, projectId, range));
+      download(
+        `expenses${range.start_date ? `-from-${range.start_date}` : ""}${range.end_date ? `-to-${range.end_date}` : ""}.csv`,
+        expensesCsv(list, currency)
+      );
+    } catch (cause) {
+      setError(planningError(cause));
+    }
+  }
   function refresh(message: string) {
     setNotice(message);
     setEditing(undefined);
     setBudgetEditor(false);
     void report.mutate();
     void expenses.mutate();
+    void everyExpense.mutate();
   }
   async function remove() {
     if (!deleting) return;
@@ -254,6 +322,65 @@ export function ProjectCosts({ workspaceSlug, projectId }: Props) {
                       ))}
                     </section>
                   )}
+                  {tab === "report" &&
+                    summary &&
+                    (() => {
+                      const planned = toCents(budget.planned_amount);
+                      const spent = toCents(summary.expense_cost);
+                      const used = planned > 0 ? Math.round((spent / planned) * 100) : 0;
+                      const tone =
+                        used > 100 ? "bg-danger-primary" : used >= 80 ? "bg-warning-primary" : "bg-accent-primary";
+                      return (
+                        <>
+                          {planned > 0 && (
+                            <section aria-label="Budget used" className="space-y-2">
+                              <div className="flex flex-wrap items-baseline justify-between gap-2 text-13">
+                                <span className="font-semibold text-primary">{used}% of the budget used</span>
+                                <span className="text-secondary">
+                                  {used > 100
+                                    ? `Over budget by ${amount(budget.currency, fromCents(spent - planned))}`
+                                    : used >= 80
+                                      ? "Close to the budget"
+                                      : "Within budget"}
+                                </span>
+                              </div>
+                              <div
+                                role="progressbar"
+                                aria-valuenow={used}
+                                aria-valuemin={0}
+                                aria-valuemax={100}
+                                aria-label="Budget used"
+                                className="h-2.5 overflow-hidden rounded-full bg-layer-2"
+                              >
+                                <div
+                                  className={`h-full rounded-full ${tone}`}
+                                  style={{ width: `${Math.min(used, 100)}%` }}
+                                />
+                              </div>
+                            </section>
+                          )}
+                          {everyExpense.data && (
+                            <div className="grid gap-8 md:grid-cols-2">
+                              <CostBars
+                                title="By category"
+                                rows={byCategory(everyExpense.data)}
+                                currency={budget.currency}
+                              />
+                              <CostBars title="By month" rows={byMonth(everyExpense.data)} currency={budget.currency} />
+                            </div>
+                          )}
+                          <div>
+                            <button
+                              type="button"
+                              className={planningButton}
+                              onClick={() => void exportCsv(budget.currency)}
+                            >
+                              Export expenses (CSV)
+                            </button>
+                          </div>
+                        </>
+                      );
+                    })()}
                   {tab === "expenses" && (
                     <>
                       {editing !== undefined && (
