@@ -6,7 +6,10 @@ import { calculateTimeAgo } from "@plane/utils";
 import { planningError } from "@/components/planning/styles";
 import { agileService } from "@/services/agile.service";
 import { EmptyState } from "./primitives";
+import { burndown, sprintPace } from "./burndown";
 import { readableValue } from "./readable-value";
+
+const chartX = (x: number) => 40 + x * 670;
 
 type Props = { workspaceSlug: string; projectId: string };
 
@@ -21,12 +24,23 @@ export function AgileReports({ workspaceSlug, projectId }: Props) {
   const data = report.data;
   const samples = data?.snapshots ?? [];
   const maximum = Math.max(1, ...samples.map((sample) => Number(sample.totals.points)));
-  const path = samples
-    .map(
-      (sample, index) =>
-        `${40 + (samples.length > 1 ? index / (samples.length - 1) : 0) * 670},${190 - ((Number(sample.totals.points) - Number(sample.totals.completed_points)) / maximum) * 160}`
-    )
-    .join(" ");
+  // A sprint chosen as the scope gives the chart its dates and an ideal line.
+  const sprint = scope === "project" ? undefined : data?.velocity.find((cycle) => cycle.id === scope);
+  const chart = burndown(samples, sprint);
+  const chartY = (remaining: number) => 190 - (remaining / maximum) * 160;
+  const path = chart.points.map((point) => `${chartX(point.x)},${chartY(point.remaining)}`).join(" ");
+  const remainingNow = data ? Number(data.current.points) - Number(data.current.completed_points) : 0;
+  const pace = sprint ? sprintPace(remainingNow, sprint.end_date, new Date().toISOString().slice(0, 10)) : null;
+  // Velocity, oldest sprint first.
+  // A copy, so reversing in place is fine (no toReversed in web code).
+  // oxlint-disable-next-line unicorn/no-array-reverse
+  const sprints = [...(data?.velocity ?? [])].reverse();
+  const average = Number(data?.average_velocity ?? 0);
+  const velocityMax = Math.max(
+    1,
+    average,
+    ...sprints.map((cycle) => Math.max(Number(cycle.points), Number(cycle.completed_points)))
+  );
   async function record() {
     setBusy(true);
     setError("");
@@ -107,6 +121,22 @@ export function AgileReports({ workspaceSlug, projectId }: Props) {
             <EmptyState title={t("agile.reports.no_samples_title")}>{t("agile.reports.no_samples_body")}</EmptyState>
           ) : (
             <>
+              {chart.ideal && (
+                <p className="flex flex-wrap gap-4 text-12 text-secondary" aria-hidden>
+                  <span className="flex items-center gap-1.5">
+                    <svg width="18" height="6">
+                      <line x1="0" x2="18" y1="3" y2="3" stroke="var(--bg-accent-primary)" strokeWidth="2.5" />
+                    </svg>
+                    Points remaining
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <svg width="18" height="6">
+                      <line x1="0" x2="18" y1="3" y2="3" stroke="currentColor" strokeWidth="2" strokeDasharray="4 3" />
+                    </svg>
+                    Ideal, to finish on the last day
+                  </span>
+                </p>
+              )}
               <svg
                 className="qa-chart"
                 viewBox="0 0 750 240"
@@ -128,28 +158,47 @@ export function AgileReports({ workspaceSlug, projectId }: Props) {
                     </text>
                   </g>
                 ))}
+                {chart.ideal && (
+                  <line
+                    x1={chartX(0)}
+                    y1={chartY(chart.ideal.from)}
+                    x2={chartX(1)}
+                    y2={chartY(chart.ideal.to)}
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeDasharray="6 5"
+                    opacity=".6"
+                  />
+                )}
                 <polyline points={path} fill="none" stroke="var(--bg-accent-primary)" strokeWidth="2.5" />
-                {samples.map((sample, index) => (
+                {chart.points.map((point) => (
                   <circle
-                    key={sample.day}
-                    cx={40 + (samples.length > 1 ? index / (samples.length - 1) : 0) * 670}
-                    cy={190 - ((Number(sample.totals.points) - Number(sample.totals.completed_points)) / maximum) * 160}
+                    key={point.day}
+                    cx={chartX(point.x)}
+                    cy={chartY(point.remaining)}
                     r="4"
                     fill="var(--bg-accent-primary)"
+                    stroke="var(--bg-surface-1)"
+                    strokeWidth="2"
                   >
                     <title>
-                      {sample.day}: {Number(sample.totals.points) - Number(sample.totals.completed_points)} remaining
-                      points
+                      {point.day}: {point.remaining} remaining points
                     </title>
                   </circle>
                 ))}
                 <text x="40" y="222" fill="currentColor" fontSize="11">
-                  {samples[0]?.day}
+                  {chart.dated ? sprint?.start_date : samples[0]?.day}
                 </text>
                 <text x="710" y="222" textAnchor="end" fill="currentColor" fontSize="11">
-                  {samples.length > 1 ? samples.at(-1)?.day : ""}
+                  {chart.dated ? sprint?.end_date : samples.length > 1 ? samples.at(-1)?.day : ""}
                 </text>
               </svg>
+              {pace && (
+                <p className="mb-3 text-13 text-primary">
+                  {remainingNow} points left · {pace.daysLeft} day{pace.daysLeft === 1 ? "" : "s"} to go · about{" "}
+                  {pace.perDay.toFixed(1)} points a day needed
+                </p>
+              )}
               <details className="mb-4">
                 <summary className="min-h-8 cursor-pointer text-12 text-secondary">
                   {t("agile.reports.view_daily")}
@@ -187,6 +236,74 @@ export function AgileReports({ workspaceSlug, projectId }: Props) {
             <h2>{t("agile.reports.velocity")}</h2>
             <span className="text-12 text-secondary">{t("agile.reports.velocity_hint")}</span>
           </div>
+          {sprints.length > 0 && (
+            <>
+              <p className="flex flex-wrap gap-4 text-12 text-secondary" aria-hidden>
+                <span className="flex items-center gap-1.5">
+                  <span className="size-2.5 rounded-sm bg-layer-3" /> Planned points
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <span className="size-2.5 rounded-sm bg-accent-primary" /> Completed points
+                </span>
+                {average > 0 && (
+                  <span className="flex items-center gap-1.5">
+                    <svg width="18" height="6">
+                      <line x1="0" x2="18" y1="3" y2="3" stroke="currentColor" strokeWidth="2" strokeDasharray="4 3" />
+                    </svg>
+                    Average completed per ended sprint
+                  </span>
+                )}
+              </p>
+              <svg
+                className="qa-chart"
+                viewBox="0 0 750 240"
+                role="img"
+                aria-label={`Completed points per sprint, oldest first. Average ${average.toFixed(1)}.`}
+              >
+                {sprints.map((cycle, index) => {
+                  const slot = 670 / sprints.length;
+                  const width = Math.min(56, slot * 0.6);
+                  const x = 40 + slot * index + (slot - width) / 2;
+                  const planned = (Number(cycle.points) / velocityMax) * 160;
+                  const done = (Number(cycle.completed_points) / velocityMax) * 160;
+                  return (
+                    <g key={cycle.id}>
+                      <title>
+                        {cycle.name}: {Number(cycle.completed_points)} of {Number(cycle.points)} points completed
+                      </title>
+                      <rect x={x} y={190 - planned} width={width} height={planned} rx="4" fill="var(--bg-layer-3)" />
+                      <rect x={x} y={190 - done} width={width} height={done} rx="4" fill="var(--bg-accent-primary)" />
+                      <text
+                        x={x + width / 2}
+                        y={184 - Math.max(planned, done)}
+                        textAnchor="middle"
+                        fill="currentColor"
+                        fontSize="11"
+                      >
+                        {Number(cycle.completed_points)}
+                      </text>
+                      <text x={x + width / 2} y="210" textAnchor="middle" fill="currentColor" fontSize="11">
+                        {cycle.name}
+                      </text>
+                    </g>
+                  );
+                })}
+                <line x1="40" x2="710" y1="190" y2="190" stroke="currentColor" opacity=".25" />
+                {average > 0 && (
+                  <line
+                    x1="40"
+                    x2="710"
+                    y1={190 - (average / velocityMax) * 160}
+                    y2={190 - (average / velocityMax) * 160}
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeDasharray="6 5"
+                    opacity=".6"
+                  />
+                )}
+              </svg>
+            </>
+          )}
           <div className="overflow-x-auto">
             <table className="qa-table">
               <thead>
@@ -208,7 +325,13 @@ export function AgileReports({ workspaceSlug, projectId }: Props) {
                     <td>{cycle.points}</td>
                     <td>{cycle.completed_points}</td>
                     <td className="min-w-28">
-                      <div className="qa-progress">
+                      <span className="text-12 text-secondary">
+                        {Number(cycle.points)
+                          ? Math.round((Number(cycle.completed_points) / Number(cycle.points)) * 100)
+                          : 0}
+                        %
+                      </span>
+                      <div className="qa-progress mt-1">
                         <span
                           style={{
                             width: `${Number(cycle.points) ? (Number(cycle.completed_points) / Number(cycle.points)) * 100 : 0}%`,
