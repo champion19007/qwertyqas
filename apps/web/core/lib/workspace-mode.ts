@@ -54,7 +54,7 @@ export const isHiddenInMode = (mode: unknown, key: string) => projectNavPlacemen
 export const SIDEBAR_AGILE_VIEWS: ReadonlySet<string> = new Set(["backlog", "reports"]);
 
 /** Workspace sidebar items for agile teams only. */
-const AGILE_ONLY_WORKSPACE_ITEMS: ReadonlySet<string> = new Set(["initiatives", "views"]);
+const AGILE_ONLY_WORKSPACE_ITEMS: ReadonlySet<string> = new Set(["initiatives", "epics", "views"]);
 export const isWorkspaceItemShown = (mode: unknown, key: string) =>
   modeKind(mode) === "agile" || !AGILE_ONLY_WORKSPACE_ITEMS.has(key);
 

@@ -149,6 +149,12 @@ export const TOURS: TTour[] = [
     "Initiatives are big goals that span projects. Each groups modules, has an owner and a target date, and gets regular health updates."
   ),
   pageTour(
+    "epics",
+    "Epics",
+    /^\/epics\/?$/,
+    "Large pieces of work across your projects. Switch between Kanban, Column and Table views at the top right; each epic shows how many of its stories are done, its points, target date and owners."
+  ),
+  pageTour(
     "insights",
     "Reports",
     /^\/insights\/?$/,

@@ -50,6 +50,7 @@ export const SidebarItemBase = observer(function SidebarItemBase({
   const staticItems = [
     "home",
     "initiatives",
+    "epics",
     "insights",
     "status",
     "ai_agent",

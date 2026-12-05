@@ -72,6 +72,7 @@ describe("workspace mode", () => {
   it("hides Initiatives and workspace Views in Simple mode only", () => {
     expect(isWorkspaceItemShown("startup", "initiatives")).toBe(false);
     expect(isWorkspaceItemShown("startup", "views")).toBe(false);
+    expect(isWorkspaceItemShown("startup", "epics")).toBe(false);
     expect(isWorkspaceItemShown("startup", "home")).toBe(true);
     expect(isWorkspaceItemShown("enterprise", "initiatives")).toBe(true);
   });
